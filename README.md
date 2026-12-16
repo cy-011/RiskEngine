@@ -7,9 +7,11 @@ with C and Python.
 
 Phase 1 — Core Portfolio Management System is in development.
 
-The current application displays a startup message and provides a
-working build workflow. Portfolio management features are not yet
-implemented.
+The current application provides a minimal command-line menu with an
+exit option and strict integer input validation. It handles invalid
+input, numeric overflow, oversized lines and end-of-file.
+
+Portfolio management features are not yet implemented.
 
 ## Core roadmap
 
@@ -52,26 +54,42 @@ Remove the compiled executable:
 
 ## Verification and testing
 
-Current verification:
+## Verification and testing
 
-    make clean
-    make
+Build and run the automated input tests:
+
+    make test
+
+The tests cover:
+
+- Valid positive and negative integers
+- Surrounding whitespace
+- Non-numeric input
+- Trailing non-whitespace characters
+- Empty input
+- Minimum and maximum int values
+- Values outside the int and long ranges
+- Oversized input and recovery on the next line
+- End-of-file
+- Preservation of the previous value when input is rejected
+
+The current boundary fixtures assume a 32-bit int, as used by the
+macOS development environment.
+
+To verify the application manually:
+
     make run
 
-The application should compile without warnings and display:
-
-    RiskEngine - Portfolio Risk Analysis and Management
-    Phase 1: Core Portfolio Management
+Check that invalid input displays an error, unsupported menu choices
+are rejected, and selecting 1 exits. At an empty prompt, Ctrl + D
+should exit cleanly.
 
 Testing conventions:
 
 - Place C test files in tests/ using the name test_<module>.c.
 - Test normal behaviour, invalid inputs and boundary conditions.
 - Add automated tests alongside implemented functionality.
-- Run existing tests after relevant changes.
-- Introduce make test when the first automated tests are added.
-
-No automated tests are implemented yet.
+- Run make test after relevant changes.
 
 ## Project structure
 

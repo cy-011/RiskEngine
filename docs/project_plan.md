@@ -51,7 +51,24 @@ Scope:
 
 ### Remaining Phase 1 milestones
 
-- [ ] Milestone 2 - CLI and input validation
+### Milestone 2 — CLI and input validation
+
+- [x] Implement initial menu with an exit option.
+- [x] Implement menu navigation and invalid-choice handling.
+- [x] Implement strict integer input validation.
+- [x] Reject empty and non-numeric input.
+- [x] Reject trailing non-whitespace characters.
+- [x] Accept surrounding whitespace.
+- [x] Reject excessively long input and discard the remaining line.
+- [x] Detect numeric overflow.
+- [x] Handle end-of-file.
+- [x] Add automated integer validation tests.
+- [x] Establish make test.
+- [ ] Implement decimal validation.
+- [ ] Implement string validation.
+- [ ] Add tests for decimal and string validation.
+- [ ] Complete Milestone 2 review.
+
 - [ ] Milestone 3 - Core data structures
 - [ ] Milestone 4 - Portfolio and holding management
 - [ ] Milestone 5 - Portfolio valuation

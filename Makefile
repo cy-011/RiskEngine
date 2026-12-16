@@ -1,17 +1,29 @@
 CC = clang
-CFLAGS = -std=c11 -Wall -Wextra -Wpedantic
+CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Iinclude
 TARGET = riskengine
-SOURCES = src/main.c
+SOURCES = src/main.c src/input.c
+HEADERS = include/input.h
 
-.PHONY: all run clean
+.PHONY: all run clean test
 
 all: $(TARGET)
 
-$(TARGET): $(SOURCES)
+$(TARGET): $(SOURCES) $(HEADERS)
 	$(CC) $(CFLAGS) $(SOURCES) -o $(TARGET)
 
 run: $(TARGET)
 	./$(TARGET)
 
+tests/test_input: tests/test_input.c src/input.c include/input.h
+	$(CC) $(CFLAGS) tests/test_input.c src/input.c -o tests/test_input
+
+test: tests/test_input
+	{ printf '42\n  -7  \nabc\n12abc\n\n'; \
+	printf '2147483647\n-2147483648\n'; \
+	printf '2147483648\n-2147483649\n'; \
+	printf '999999999999999999999999999999\n'; \
+	printf '%0150d\n' 0; \
+	printf '1\n'; } | ./tests/test_input
+
 clean:
-	rm -f $(TARGET)
+	rm -f $(TARGET) tests/test_input

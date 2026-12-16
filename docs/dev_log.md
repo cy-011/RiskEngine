@@ -60,3 +60,84 @@ Implement the initial menu and strict integer input validation.
 ### Release status
 
 Unreleased. Phase 1 targets v0.1.0.
+
+## Session 2 — Initial CLI and integer input validation
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 2 — CLI and input validation
+
+### Objectives
+
+Implement a minimal menu, reusable integer input validation and
+automated input tests.
+
+### Changes implemented
+
+- Added an input module with explicit result statuses.
+- Implemented integer parsing using fgets and strtol.
+- Added checks for empty input, invalid characters and overflow.
+- Added oversized-line rejection and input-stream recovery.
+- Preserved the caller's value when input is rejected.
+- Added a repeating menu with an exit option.
+- Handled unsupported choices and end-of-file.
+- Added automated input tests and the make test command.
+- Updated project progress, usage instructions and algorithm notes.
+
+### Files created or modified
+
+- include/input.h
+- src/input.c
+- src/main.c
+- tests/test_input.c
+- Makefile
+- .gitignore
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+- Manual menu tests: exit, unsupported choices and invalid input.
+- Manual EOF test using Ctrl + D.
+- Automated valid integer and surrounding-whitespace tests.
+- Automated empty-input and invalid-character tests.
+- Automated int boundary and numeric overflow tests.
+- Automated oversized-line rejection and recovery tests.
+- Automated EOF and unchanged-value checks.
+
+### Issues resolved
+
+Corrected an INT_MAX assertion that should have used INT_MIN.
+The boundary tests passed after the correction.
+
+### Concepts covered
+
+- Header guards and modular interfaces
+- Enumerations and result statuses
+- Pointers and output parameters
+- Buffered output and fflush
+- Line input, parsing and errno
+- Integer range checks
+- Assertions and automated tests
+- Shell pipes and Makefile test recipes
+- Time and space complexity
+
+### Financial and mathematical concepts
+
+No new financial models were introduced.
+Integer bounds and numeric overflow were covered.
+
+### Remaining work
+
+- Decimal input validation
+- String input validation
+- Automated tests for both
+- Final Milestone 2 review
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 2 remains in progress.
