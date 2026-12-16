@@ -47,9 +47,15 @@ Establish the repository structure, build workflow and documentation.
 - Terminal commands for creating directories and files
 - Constant time and space complexity
 
-### Remaining work
+### Session outcome
 
-- Commit and push the session changes.
+Initial setup verified, committed and pushed.
+Milestone 1 — Project setup completed.
+
+### Next steps
+
+Begin Milestone 2 — CLI and input validation.
+Implement the initial menu and strict integer input validation.
 
 ### Release status
 

@@ -42,12 +42,12 @@ Scope:
 - [x] Document the project in README.md.
 - [x] Create and verify Makefile.
 - [x] Configure .gitignore.
-- [ ] Create project_plan.md.
+- [x] Create project_plan.md.
 - [x] Create algorithm.md.
 - [x] Create dev_log.md.
 - [x] Verify build and run commands.
 - [x] Establish testing conventions.
-- [ ] Commit and push the initial setup.
+- [x] Commit and push the initial setup.
 
 ### Remaining Phase 1 milestones
 
