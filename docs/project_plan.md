@@ -1,0 +1,76 @@
+# RiskEngine - Project Plan
+
+## Development priorities
+
+Phases 1–3 define the initial release scope:
+- Core portfolio management
+- Market data processing
+- Statistical risk analysis
+
+Later phases are optional extensions, considered after the core
+functionality is complete, tested and documented.
+
+## Core roadmap
+
+- [ ] Phase 1 - Core Portfolio Management System
+- [ ] Phase 2 - Market Data Processing
+- [ ] Phase 3 - Statistical Risk Analysis
+
+## Phase 1
+
+target release: v0.1.0
+Current version: Unreleased
+
+Goal: Build a tested, documented C command-line application for
+managing, valuingm saving and loading one investment portfolio.
+
+Scope:
+- One portfolio
+- Long-only positions
+- Whole-share quantities
+- USD as the base currency
+- Manually entered prices
+- Portfolio valuation and allocation
+- Unrealised profit and loss
+- CSV saving and loading
+
+### Milestone 1 - Project setup
+
+- [x] Create GitHub repository.
+- [x] Clone repository locally.
+- [x] Create initial directory structure.
+- [x] Document the project in README.md.
+- [x] Create and verify Makefile.
+- [x] Configure .gitignore.
+- [ ] Create project_plan.md.
+- [x] Create algorithm.md.
+- [x] Create dev_log.md.
+- [x] Verify build and run commands.
+- [x] Establish testing conventions.
+- [ ] Commit and push the initial setup.
+
+### Remaining Phase 1 milestones
+
+- [ ] Milestone 2 - CLI and input validation
+- [ ] Milestone 3 - Core data structures
+- [ ] Milestone 4 - Portfolio and holding management
+- [ ] Milestone 5 - Portfolio valuation
+- [ ] Milestone 6 - Portfolio display and reporting
+- [ ] Milestone 7 - CSV persistence
+- [ ] Milestone 8 - Testing
+- [ ] Milestone 9 - Refractoring and documentation
+- [ ] Milestone 10 - Phase 1 release
+
+## Phase completion review
+
+Conduct this review at the end of every phase:
+
+- [ ] Functionality and correctness
+- [ ] Code quality
+- [ ] Automated testing
+- [ ] Documentation
+- [ ] Reproducibility
+- [ ] Project presentation
+- [ ] Career relevance
+- [ ] Interview readiness
+- [ ] Stable release readiness

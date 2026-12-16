@@ -53,3 +53,10 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+
+# RiskEngine executable
+/riskengine
+
+# macOS metadata
+.DS_Store
