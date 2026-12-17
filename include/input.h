@@ -10,4 +10,7 @@ typedef enum
 
 InputResult read_int(const char *prompt, int *value);
 
+// Read a finite decimal value, preserving the output on invalid input.
+InputResult read_double(const char *prompt, double *value);
+
 #endif

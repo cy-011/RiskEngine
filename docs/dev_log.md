@@ -141,3 +141,60 @@ Integer bounds and numeric overflow were covered.
 
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 2 remains in progress.
+
+## Session 3 — Decimal input validation
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 2 — CLI and input validation
+
+### Objectives and changes
+
+- Added read_double to the input module.
+- Used strtod for conversion and isfinite for finite-value checks.
+- Rejected invalid text, range errors, NaN and infinity.
+- Preserved the caller's value on rejected input and EOF.
+- Added decimal tests and extended make test and make clean.
+- Ignored the compiled decimal test executable.
+- Updated project documentation.
+
+### Files created or modified
+
+- include/input.h
+- src/input.c
+- tests/test_double.c
+- Makefile
+- .gitignore
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Validation completed
+
+Integer regression tests and decimal tests passed.
+Decimal coverage includes valid values, whitespace, scientific
+notation, invalid text, empty input, NaN, infinity, overflow,
+underflow, oversized-line recovery and EOF.
+
+### Issues resolved
+
+- Corrected ffeof to feof.
+- Restored the missing infinity test to match the supplied inputs.
+- Reopened the repository after its folder location changed.
+
+### Concepts learned
+
+Floating-point conversion, finite-value checks, range errors,
+test-input ordering and limited floating-point precision.
+No new financial formulas were introduced.
+
+### Remaining work
+
+String input validation, its automated tests and Milestone 2 review.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 2 remains in progress.

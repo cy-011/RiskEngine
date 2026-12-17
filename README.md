@@ -11,6 +11,9 @@ The current application provides a minimal command-line menu with an
 exit option and strict integer input validation. It handles invalid
 input, numeric overflow, oversized lines and end-of-file.
 
+A reusable decimal input reader is also implemented and tested.
+It is not yet connected to a portfolio-entry menu.
+
 Portfolio management features are not yet implemented.
 
 ## Core roadmap
@@ -54,8 +57,6 @@ Remove the compiled executable:
 
 ## Verification and testing
 
-## Verification and testing
-
 Build and run the automated input tests:
 
     make test
@@ -72,6 +73,9 @@ The tests cover:
 - Oversized input and recovery on the next line
 - End-of-file
 - Preservation of the previous value when input is rejected
+
+Decimal tests additionally cover scientific notation, NaN, infinity,
+overflow, underflow and recovery after oversized input.
 
 The current boundary fixtures assume a 32-bit int, as used by the
 macOS development environment.

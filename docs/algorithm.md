@@ -111,3 +111,52 @@ Repeat the menu until the user selects Exit or input ends.
 4. Display an error and repeat if input is invalid.
 5. Exit when the choice is 1.
 6. Reject unsupported choices and repeat.
+
+## Decimal input validation
+  
+### Objective
+
+ Read a finite double without changing the caller's value on failure.
+
+ ### Input
+
+ An optional prompt, a valid double pointer and standard input.
+
+ ### Output
+
+ INPUT_OK, INPUT_INVALID, INPUT_END.
+
+ ### Algorithm
+
+1. Display and flush the optional prompt.
+2. Read a line into a fixed-size buffer.
+3. Return INPUT_END if no line can be read.
+4. Reject oversized input and discard the remaining line.
+5. Reset errno and convert using strtod.
+6. Reject missing numbers, ERANGE, NaN and infinity.
+7. Skip trailing whitespace.
+8. Reject remaining non-whitespace characters.
+9. Store the result and return INPUT_OK.
+
+### Assumptions and limitations
+
+- The output pointer must refer to a valid double.
+- Conversion follows strtod syntax, including scientific and
+  hexadecimal floating-point notation.
+- Negative values and zero are permitted; price rules are separate.
+- Floating-point values have limited precision.
+- The buffer and EOF handling follow the integer reader.
+- INPUT_END covers both EOF and read errors.
+- Embedded null bytes are outside the supported text-input format.
+
+### Complexity
+
+Time: O(n), including characters discarded from oversized input.
+Extra space: O(1), using a fixed-size buffer.
+
+### Validation
+
+Automated tests cover decimals, negative values, whitespace,
+scientific notation, invalid text, trailing characters, empty input,
+NaN, infinity, overflow, underflow, oversized-line recovery, EOF
+and preservation of the previous value on failure.

@@ -64,9 +64,10 @@ Scope:
 - [x] Handle end-of-file.
 - [x] Add automated integer validation tests.
 - [x] Establish make test.
-- [ ] Implement decimal validation.
+- [x] Implement decimal validation.
+- [x] Add automated decimal validation tests.
 - [ ] Implement string validation.
-- [ ] Add tests for decimal and string validation.
+- [ ] Add automated string validation tests.
 - [ ] Complete Milestone 2 review.
 
 - [ ] Milestone 3 - Core data structures
