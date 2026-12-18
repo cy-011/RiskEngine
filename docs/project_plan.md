@@ -66,9 +66,9 @@ Scope:
 - [x] Establish make test.
 - [x] Implement decimal validation.
 - [x] Add automated decimal validation tests.
-- [ ] Implement string validation.
-- [ ] Add automated string validation tests.
-- [ ] Complete Milestone 2 review.
+- [x] Implement string validation.
+- [x] Add automated string validation tests.
+- [x] Complete Milestone 2 review.
 
 - [ ] Milestone 3 - Core data structures
 - [ ] Milestone 4 - Portfolio and holding management

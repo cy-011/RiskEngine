@@ -14,6 +14,10 @@ input, numeric overflow, oversized lines and end-of-file.
 A reusable decimal input reader is also implemented and tested.
 It is not yet connected to a portfolio-entry menu.
 
+A reusable string reader trims surrounding whitespace, preserves
+internal spaces and rejects empty or oversized input. Portfolio
+name and ticker entry are not yet connected to the menu.
+
 Portfolio management features are not yet implemented.
 
 ## Core roadmap
@@ -76,6 +80,11 @@ The tests cover:
 
 Decimal tests additionally cover scientific notation, NaN, infinity,
 overflow, underflow and recovery after oversized input.
+
+String tests cover ordinary text, whitespace trimming, empty input,
+invalid destinations, destination capacity boundaries, oversized-line
+recovery, a final line without a newline and EOF. Rejected input
+leaves the previous string unchanged.
 
 The current boundary fixtures assume a 32-bit int, as used by the
 macOS development environment.

@@ -112,3 +112,62 @@ InputResult read_double(const char *prompt, double *value) {
 
     return INPUT_OK;
 }
+
+InputResult read_string(const char *prompt, char *value, size_t capacity) {
+    char buffer[128];
+
+    // A valid destination needs room for text and its terminator.
+    if (value == NULL || capacity < 2) {
+        return INPUT_INVALID;
+    }
+
+    if (prompt != NULL) {
+        printf("%s", prompt);
+        fflush(stdout);
+    }
+
+    /* Read a line before inspecting the buffer. */
+    if (fgets(buffer, sizeof(buffer), stdin) == NULL)
+    {
+        return INPUT_END;
+    }
+
+    // Reject an incomplete line unless EOF was detected.
+    if (strchr(buffer, '\n') == NULL && !feof(stdin)) {
+        int ch;
+
+        // Discard the remaining line before the next input.
+        while ((ch = getchar()) != '\n' && ch != EOF) {
+        }
+
+        return INPUT_INVALID;
+    }
+
+    // Move past whitespace at the beginning.
+    char *start = buffer;
+
+    while (isspace((unsigned char)*start)) {
+        start++;
+    }
+
+    // Locate the end of the remaining text.
+    char *end = start + strlen(start);
+
+    // Move backwards past whitespace at the end.
+    while (end > start && isspace((unsigned char)*(end - 1))) {
+        end--;
+    }
+
+    size_t length = (size_t)(end - start);
+
+    // Reject empty text or text that cannot fit with its terminator.
+    if (length == 0 || length >= capacity) {
+        return INPUT_INVALID;
+    }
+
+    // Copy only after every check passes.
+    memcpy(value, start, length);
+    value[length] = '\0';
+
+    return INPUT_OK;
+}

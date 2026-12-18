@@ -198,3 +198,72 @@ String input validation, its automated tests and Milestone 2 review.
 
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 2 remains in progress.
+
+## Session 4 — String input validation
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 2 — CLI and input validation
+
+### Objectives and changes
+
+- Added read_string with destination capacity checks.
+- Trimmed surrounding whitespace while preserving internal spaces.
+- Rejected empty text and insufficient destination capacity.
+- Added oversized-line rejection and recovery.
+- Preserved the destination on failure and EOF.
+- Added string tests to make test and make clean.
+- Updated README, algorithm notes and project progress.
+
+### Files created or modified
+
+- include/input.h
+- src/input.c
+- tests/test_string.c
+- Makefile
+- .gitignore
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+Integer, decimal and string tests passed.
+
+String coverage includes valid text, whitespace trimming, empty
+input, invalid destinations, capacity boundaries, oversized-line
+recovery, a final line without a newline and EOF.
+
+### Issues resolved
+
+- Renamed text_string.c to test_string.c.
+- Added the missing fgets call before inspecting the input buffer.
+
+### Concepts learned
+
+- size_t and stddef.h
+- Pointer movement and subtraction
+- Whitespace trimming
+- String comparison using strcmp
+- Copying bytes and adding the null terminator
+- Reading input before inspecting buffer contents
+
+### Financial concepts
+
+No new financial concepts or formulas were introduced.
+
+### Milestone review
+
+Clean build, all three automated test programs, manual menu checks,
+EOF handling and staged whitespace checks passed.
+Milestone 2 — CLI and input validation completed.
+
+### Next steps
+
+Begin Milestone 3 — Core data structures.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.

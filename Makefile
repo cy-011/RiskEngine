@@ -20,7 +20,10 @@ tests/test_input: tests/test_input.c src/input.c include/input.h
 tests/test_double: tests/test_double.c src/input.c include/input.h
 	$(CC) $(CFLAGS) tests/test_double.c src/input.c -o tests/test_double
 
-test: tests/test_input tests/test_double
+tests/test_string: tests/test_string.c src/input.c include/input.h
+	$(CC) $(CFLAGS) tests/test_string.c src/input.c -o tests/test_string
+
+test: tests/test_input tests/test_double tests/test_string
 	{ printf '42\n  -7  \nabc\n12abc\n\n'; \
 	printf '2147483647\n-2147483648\n'; \
 	printf '2147483648\n-2147483649\n'; \
@@ -33,5 +36,10 @@ test: tests/test_input tests/test_double
 	printf '%0150d\n' 0; \
 	printf '2.5\n'; } | ./tests/test_double
 
+	{ printf 'AAPL\n  Apple Fund  \n\n \t \n'; \
+	printf '123456789012345\n1234567890123456\n'; \
+	printf '%0150d\n' 0; \
+	printf 'TSLA\nBTC'; } | ./tests/test_string
+
 clean:
-	rm -f $(TARGET) tests/test_input tests/test_double
+	rm -f $(TARGET) tests/test_input tests/test_double tests/test_string

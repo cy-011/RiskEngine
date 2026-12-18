@@ -160,3 +160,54 @@ Automated tests cover decimals, negative values, whitespace,
 scientific notation, invalid text, trailing characters, empty input,
 NaN, infinity, overflow, underflow, oversized-line recovery, EOF
 and preservation of the previous value on failure.
+
+## String input validation
+
+### Objective
+
+Read non-empty text, trim surrounding whitespace and preserve the
+destination on failure.
+
+### Input
+
+An optional prompt, a destination array and its capacity in bytes.
+
+### Output
+
+INPUT_OK, INPUT_INVALID or INPUT_END.
+
+### Algorithm
+
+1. Reject a null destination or capacity below two bytes.
+2. Display and flush the optional prompt.
+3. Read a line into a fixed-size buffer.
+4. Return INPUT_END if no line can be read.
+5. Reject oversized input and discard the remaining line.
+6. Advance the start pointer past leading whitespace.
+7. Move the end pointer backwards past trailing whitespace.
+8. Calculate the trimmed length.
+9. Reject empty text or insufficient destination capacity.
+10. Copy the text, append a null terminator and return INPUT_OK.
+
+### Assumptions and limitations
+
+- Capacity must accurately describe the destination array.
+- Capacity and length are measured in bytes.
+- Internal whitespace is preserved.
+- The input buffer holds 127 bytes plus a null terminator.
+- Full-buffer lines without a newline are rejected unless EOF
+  has already been detected.
+- INPUT_END covers both EOF and read errors.
+- Embedded null bytes are outside the supported text-input format.
+- Ticker-specific validation is handled separately.
+
+### Complexity
+
+Time: O(n), including reading and discarding input.
+Extra space: O(1), using a fixed-size buffer.
+
+### Validation
+
+Automated tests cover trimming, empty input, invalid destinations,
+capacity boundaries, oversized-line recovery, final input without
+a newline, EOF and preservation of the previous value on failure.

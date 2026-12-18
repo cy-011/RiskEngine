@@ -61,8 +61,8 @@ dkms.conf
 # macOS metadata
 .DS_Store
 
-# Compiled decimal input test
+# Compiled input test
 /tests/test_double
-
 /tests/test_input
 /tests/test_double
+/tests/test_string
