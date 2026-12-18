@@ -50,6 +50,9 @@ USD as the base currency and manually entered prices.
 The initial build workflow targets macOS.
 
 ## Build and run
+Compiled application and test executables are generated in build/.
+Use make run to launch the application and make test to run tests.
+The build directory is ignored by Git.
 
 From the repository root:
 
@@ -122,6 +125,7 @@ Testing conventions:
 - tests/ — Automated tests
 - docs/ — Project plan, algorithms and development log
 - Makefile — Build, run and clean commands
+- build/ — Generated executables; created automatically and ignored by Git
 
 Git does not track empty directories. Some directories will appear
 in fresh clones only after files are added.

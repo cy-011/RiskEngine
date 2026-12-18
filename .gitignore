@@ -1,69 +1,51 @@
-# Prerequisites
-*.d
+# --------------------------------------------------
+# Build output
+# --------------------------------------------------
+/build/
 
-# Object files
-*.o
-*.ko
-*.obj
-*.elf
-
-# Linker output
-*.ilk
-*.map
-*.exp
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
-*.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
-
-# debug information files
-*.dwo
-
-
-# RiskEngine executable
+# Legacy executable locations
 /riskengine
-
-# macOS metadata
-.DS_Store
-
-# Compiled input test
-/tests/test_double
 /tests/test_input
 /tests/test_double
 /tests/test_string
 /tests/test_portfolio
+
+# --------------------------------------------------
+# C compilation files
+# --------------------------------------------------
+*.o
+*.obj
+*.d
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Debug symbols and crash dumps
+*.dSYM/
+*.pdb
+core
+core.[0-9]*
+
+# Code coverage and profiling
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+*.profdata
+
+# --------------------------------------------------
+# macOS metadata
+# --------------------------------------------------
+.DS_Store
+._*
+
+# --------------------------------------------------
+# Temporary editor files
+# --------------------------------------------------
+*~
+*.swp
+*.swo

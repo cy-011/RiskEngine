@@ -398,3 +398,21 @@ Implement holding validation and capacity checks.
 
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 4 remains in progress.
+
+### Build output organisation
+
+#### Changes
+
+- Moved application and test executables into build/.
+- Added automatic build-directory creation to the Makefile.
+- Updated cleanup commands for the new executable locations.
+- Organised .gitignore into build, compilation, macOS and editor rules.
+- Retained ignore rules for legacy executable locations.
+- Updated README build instructions and project structure.
+
+#### Files modified
+
+- Makefile
+- .gitignore
+- README.md
+- docs/dev_log.md
