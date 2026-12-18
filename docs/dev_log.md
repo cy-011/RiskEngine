@@ -416,3 +416,73 @@ Milestone 4 remains in progress.
 - .gitignore
 - README.md
 - docs/dev_log.md
+
+## Session 7 — Adding holdings
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 4 — Portfolio and holding management
+
+### Objectives and changes
+
+- Added holding-addition result statuses and function declaration.
+- Implemented bounded ticker validation and uppercase normalisation.
+- Validated asset names, categories, quantities and prices.
+- Trimmed surrounding whitespace from stored asset names.
+- Rejected duplicate tickers and additions at full capacity.
+- Preserved caller input by normalising a local copy.
+- Added holding validation and capacity tests.
+- Updated README, project progress and algorithm section 9.
+
+### Files created or modified
+
+- include/portfolio.h
+- src/portfolio.c
+- tests/test_portfolio.c
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All four test programs passed.
+
+Holding coverage includes successful addition, text normalisation,
+unchanged caller input, invalid arguments and fields, uncreated
+portfolios, duplicate tickers, zero current prices, all 100 slots
+and rejection beyond capacity.
+
+### Issues resolved
+
+- Restored the missing bounded ticker-length scan.
+- Corrected trailing-name trimming to move name_end backwards.
+
+### Concepts learned
+
+- Bounded string validation
+- ASCII ticker conventions
+- Designated structure initialisers
+- Validating before modifying state
+- Case-insensitive duplicate detection through normalisation
+- Generating test tickers with snprintf
+- Capacity boundaries and failure-path testing
+
+### Financial concepts
+
+A holding represents ownership of an asset.
+Tickers identify assets within the project's dataset.
+Purchase prices must be positive; current prices may fall to zero.
+Prices are stored in integer cents.
+
+### Remaining work
+
+- Safe monetary text conversion and CLI holding entry
+- Holding search, display, update and removal
+- Remaining Milestone 4 tests and review
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 4 remains in progress.
