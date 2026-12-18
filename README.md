@@ -15,9 +15,13 @@ Reusable integer, decimal and string input readers are implemented
 and tested. Asset, Holding and Portfolio structures are defined,
 with tested initialisation and reset behaviour.
 
-Holding management, valuation and CSV persistence are not yet
-implemented. Portfolio data currently lasts only for the running
-process.
+Holding addition is implemented and tested at the function level.
+It validates fields, normalises tickers, trims asset names, rejects
+duplicates and enforces the 100-holding limit.
+
+Holding entry is not yet connected to the CLI. Searching, displaying,
+updating and removing holdings, valuation and CSV persistence remain
+planned.
 
 Portfolio management features are not yet implemented.
 
@@ -93,6 +97,12 @@ leaves the previous string unchanged.
 Portfolio tests verify empty initial state and resetting previously
 populated data. Prices are represented as signed 64-bit integer cents,
 with fixed storage for up to 100 holdings.
+
+Holding tests cover successful addition, ticker normalisation,
+asset-name trimming, preservation of caller input, invalid fields,
+case-insensitive duplicate rejection, zero current prices and full
+capacity. Capacity tests verify that rejected additions preserve
+existing holdings.
 
 The current boundary fixtures assume a 32-bit int, as used by the
 macOS development environment.

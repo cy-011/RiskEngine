@@ -76,6 +76,232 @@ static void test_portfolio_creation(void) {
     assert(portfolio.is_created);
 }
 
+static void test_add_holding(void)
+{
+    Portfolio portfolio;
+    portfolio_init(&portfolio);
+
+    Holding holding = {
+        .asset = {
+            .ticker = "aapl",
+            .name = "  Apple Inc.  ",
+            .category = ASSET_EQUITY
+        },
+        .quantity = 10,
+        .average_purchase_price_cents = 15000,
+        .current_price_cents = 16550
+    };
+
+    /* Reject missing arguments. */
+    assert(portfolio_add_holding(NULL, &holding) ==
+           PORTFOLIO_INVALID_ARGUMENT);
+    assert(portfolio_add_holding(&portfolio, NULL) ==
+           PORTFOLIO_INVALID_ARGUMENT);
+
+    /* Reject additions before portfolio creation. */
+    assert(portfolio_add_holding(&portfolio, &holding) ==
+           PORTFOLIO_NOT_CREATED);
+    assert_initial_state(&portfolio);
+
+    assert(portfolio_create(&portfolio, "Main") == PORTFOLIO_OK);
+
+    /* Store a validated copy with normalised text. */
+    assert(portfolio_add_holding(&portfolio, &holding) ==
+           PORTFOLIO_OK);
+    assert(portfolio.holding_count == 1);
+
+    const Holding *stored = &portfolio.holdings[0];
+
+    assert(strcmp(stored->asset.ticker, "AAPL") == 0);
+    assert(strcmp(stored->asset.name, "Apple Inc.") == 0);
+    assert(stored->asset.category == ASSET_EQUITY);
+    assert(stored->quantity == 10);
+    assert(stored->average_purchase_price_cents == 15000);
+    assert(stored->current_price_cents == 16550);
+
+    /* Normalisation must not modify the caller's holding. */
+    assert(strcmp(holding.asset.ticker, "aapl") == 0);
+    assert(strcmp(holding.asset.name, "  Apple Inc.  ") == 0);
+
+    /* Reject the same ticker even when its letter case differs. */
+    strcpy(holding.asset.ticker, "AaPl");
+
+    assert(portfolio_add_holding(&portfolio, &holding) ==
+           PORTFOLIO_DUPLICATE_TICKER);
+    assert(portfolio.holding_count == 1);
+    assert(strcmp(stored->asset.ticker, "AAPL") == 0);
+    assert(stored->quantity == 10);
+
+    /* A different holding may have a zero current price. */
+    strcpy(holding.asset.ticker, "TSLA");
+    strcpy(holding.asset.name, "Tesla");
+    holding.current_price_cents = 0;
+
+    assert(portfolio_add_holding(&portfolio, &holding) ==
+           PORTFOLIO_OK);
+    assert(portfolio.holding_count == 2);
+    assert(strcmp(portfolio.holdings[1].asset.ticker, "TSLA") == 0);
+    assert(portfolio.holdings[1].current_price_cents == 0);
+}
+
+static void test_invalid_holding(void)
+{
+    Portfolio portfolio;
+    portfolio_init(&portfolio);
+    assert(portfolio_create(&portfolio, "Main") == PORTFOLIO_OK);
+
+    const Holding valid = {
+        .asset = {
+            .ticker = "MSFT",
+            .name = "Microsoft",
+            .category = ASSET_EQUITY
+        },
+        .quantity = 5,
+        .average_purchase_price_cents = 30000,
+        .current_price_cents = 32000
+    };
+
+    Holding candidate = valid;
+
+    /* Reject a ticker starting with a digit. */
+    strcpy(candidate.asset.ticker, "1ABC");
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_TICKER);
+
+    /* Reject spaces inside a ticker. */
+    candidate = valid;
+    strcpy(candidate.asset.ticker, "MS FT");
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_TICKER);
+
+    /* Reject an empty ticker. */
+    candidate = valid;
+    candidate.asset.ticker[0] = '\0';
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_TICKER);
+
+    /* Reject a ticker array without a null terminator. */
+    candidate = valid;
+    memset(candidate.asset.ticker, 'A', TICKER_CAPACITY);
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_TICKER);
+
+    /* Reject whitespace-only names. */
+    candidate = valid;
+    strcpy(candidate.asset.name, " \t ");
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_ASSET_NAME);
+
+    /* Reject a name array without a null terminator. */
+    candidate = valid;
+    memset(candidate.asset.name, 'A', ASSET_NAME_CAPACITY);
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_ASSET_NAME);
+
+    /* Reject a category outside the defined enum values. */
+    candidate = valid;
+    candidate.asset.category = (AssetCategory)99;
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_CATEGORY);
+
+    /* Reject zero and negative quantities. */
+    candidate = valid;
+    candidate.quantity = 0;
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_QUANTITY);
+
+    candidate.quantity = -1;
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_QUANTITY);
+
+    /* Reject zero and negative purchase prices. */
+    candidate = valid;
+    candidate.average_purchase_price_cents = 0;
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_PRICE);
+
+    candidate.average_purchase_price_cents = -1;
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_PRICE);
+
+    /* Reject a negative current price. */
+    candidate = valid;
+    candidate.current_price_cents = -1;
+    assert(portfolio_add_holding(&portfolio, &candidate) ==
+           PORTFOLIO_INVALID_PRICE);
+
+    /* Failed additions must preserve the created, empty portfolio. */
+    assert(portfolio.holding_count == 0);
+    assert(portfolio.is_created);
+    assert(strcmp(portfolio.name, "Main") == 0);
+    assert(portfolio.base_currency == CURRENCY_USD);
+
+    /* A valid addition must still succeed after the rejected attempts. */
+    assert(portfolio_add_holding(&portfolio, &valid) == PORTFOLIO_OK);
+    assert(portfolio.holding_count == 1);
+    assert(strcmp(portfolio.holdings[0].asset.ticker, "MSFT") == 0);
+}
+
+static void test_holding_capacity(void)
+{
+    Portfolio portfolio;
+    portfolio_init(&portfolio);
+    assert(portfolio_create(&portfolio, "Capacity Test") ==
+           PORTFOLIO_OK);
+
+    Holding holding = {
+        .asset = {
+            .name = "Test Asset",
+            .category = ASSET_OTHER
+        },
+        .quantity = 1,
+        .average_purchase_price_cents = 100,
+        .current_price_cents = 100
+    };
+
+    /* Fill every available slot with a distinct ticker. */
+    for (size_t i = 0; i < PORTFOLIO_MAX_HOLDINGS; i++)
+    {
+        int written = snprintf(
+            holding.asset.ticker,
+            sizeof(holding.asset.ticker),
+            "T%zu",
+            i
+        );
+
+        /* Confirm the generated ticker fits without truncation. */
+        assert(written > 0);
+        assert((size_t)written < sizeof(holding.asset.ticker));
+
+        assert(portfolio_add_holding(&portfolio, &holding) ==
+               PORTFOLIO_OK);
+        assert(portfolio.holding_count == i + 1);
+    }
+
+    /* Reject one more holding after the final slot is occupied. */
+    strcpy(holding.asset.ticker, "EXTRA");
+
+    assert(portfolio_add_holding(&portfolio, &holding) ==
+           PORTFOLIO_FULL);
+    assert(portfolio.holding_count == PORTFOLIO_MAX_HOLDINGS);
+
+    /* Confirm rejection did not replace any existing holding. */
+    for (size_t i = 0; i < PORTFOLIO_MAX_HOLDINGS; i++)
+    {
+        char expected[TICKER_CAPACITY];
+        snprintf(expected, sizeof(expected), "T%zu", i);
+
+        assert(strcmp(portfolio.holdings[i].asset.ticker,
+                      expected) == 0);
+        assert(strcmp(portfolio.holdings[i].asset.name,
+                      "Test Asset") == 0);
+        assert(portfolio.holdings[i].asset.category == ASSET_OTHER);
+        assert(portfolio.holdings[i].quantity == 1);
+        assert(portfolio.holdings[i].average_purchase_price_cents == 100);
+        assert(portfolio.holdings[i].current_price_cents == 100);
+    }
+}
+
 int main(void) {
     Portfolio portfolio;
 
@@ -99,6 +325,9 @@ int main(void) {
     portfolio_init(&portfolio);
     assert_initial_state(&portfolio);
     test_portfolio_creation();
+    test_add_holding();
+    test_invalid_holding();
+    test_holding_capacity();
 
     printf("Portfolio tests passed.\n");
 

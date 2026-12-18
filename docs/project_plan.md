@@ -87,15 +87,18 @@ Scope:
 - [x] Prevent replacement of an existing portfolio.
 - [x] Connect portfolio creation to the CLI.
 - [x] Test creation, invalid names and duplicate creation.
-- [ ] Add holdings.
+- [x] Add holdings.
 - [ ] Search holdings by ticker.
 - [ ] Display holdings.
 - [ ] Update holdings.
 - [ ] Remove holdings.
-- [ ] Reject duplicate holdings.
-- [ ] Validate ticker symbols, quantities and prices.
-- [ ] Handle empty portfolios and full capacity.
+- [x] Reject duplicate holdings.
+- [x] Validate ticker symbols, quantities and prices.
+- [x] Reject additions before portfolio creation and at full capacity.
+- [ ] Handle empty portfolios when displaying, updating and removing holdings.
 - [ ] Test holding management.
+- [x] Test holding addition, invalid fields, duplicates and capacity.
+- [ ] Connect holding addition to the CLI.
 - [ ] Complete Milestone 4 review.
 
 - [ ] Milestone 5 - Portfolio valuation

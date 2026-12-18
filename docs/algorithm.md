@@ -324,3 +324,69 @@ Extra space: O(1).
 Automated tests verify invalid arguments, invalid names, trimming,
 name-length boundaries, creation and prevention of replacement.
 Manual tests verify menu integration and EOF at the name prompt.
+
+## 9. Holding addition
+
+### Objective
+
+Add a validated holding without replacing an existing holding or
+changing the portfolio on failure.
+
+### Input
+
+A valid, initialised Portfolio pointer and a Holding pointer.
+Prices are supplied as integer cents.
+
+### Output
+
+PORTFOLIO_OK or a specific validation failure status.
+
+### Algorithm
+
+1. Reject null arguments.
+2. Reject an uncreated portfolio.
+3. Reject additions at full capacity.
+4. Validate the ticker within its fixed array and uppercase it.
+5. Validate the asset name within its fixed array.
+6. Identify the asset name without surrounding whitespace.
+7. Validate the category, quantity and prices.
+8. Search active holdings for a duplicate normalised ticker.
+9. Prepare a local copy with the normalised ticker and trimmed name.
+10. Store it in the next available slot and increment holding_count.
+
+### Validation rules
+
+- Tickers start with an ASCII letter.
+- Remaining ticker characters may be ASCII letters, digits,
+  periods or hyphens.
+- Tickers must fit within 15 bytes plus the null terminator.
+- Asset names must be terminated within their array and contain
+  non-whitespace text.
+- Categories must be equity, ETF or other.
+- Quantities and average purchase prices must be positive.
+- Current prices may be zero but cannot be negative.
+- Duplicate tickers are rejected regardless of input letter case.
+
+### Assumptions and limitations
+
+- The portfolio must have been initialised.
+- Existing holdings must maintain the data model's invariants.
+- The caller's Holding is not modified.
+- Full capacity is checked before individual holding fields.
+- Ticker conventions are project-specific and omit exchange identity.
+- Prices are already integer cents; text conversion is separate.
+- Valuation overflow checks belong to later calculation functions.
+- Holding addition is not yet connected to the CLI.
+
+### Complexity
+
+Time: O(h), where h is the number of active holdings.
+Ticker and name scans have fixed maximum lengths.
+
+Extra space: O(1), using fixed-size local storage.
+
+### Validation
+
+Automated tests cover addition, normalisation, trimming, duplicates,
+invalid fields, uncreated portfolios, capacity limits and recovery
+after rejected additions.

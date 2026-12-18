@@ -25,7 +25,15 @@ typedef enum {
     PORTFOLIO_OK,
     PORTFOLIO_INVALID_NAME,
     PORTFOLIO_ALREADY_CREATED,
-    PORTFOLIO_INVALID_ARGUMENT
+    PORTFOLIO_INVALID_ARGUMENT,
+    PORTFOLIO_NOT_CREATED,
+    PORTFOLIO_FULL,
+    PORTFOLIO_INVALID_TICKER,
+    PORTFOLIO_INVALID_ASSET_NAME,
+    PORTFOLIO_INVALID_CATEGORY,
+    PORTFOLIO_INVALID_QUANTITY,
+    PORTFOLIO_INVALID_PRICE,
+    PORTFOLIO_DUPLICATE_TICKER
 } PortfolioResult;
 
 // Reset a valid portfolio object to its initial, uncreated state.
@@ -33,5 +41,11 @@ void portfolio_init(Portfolio *portfolio);
 
 // Create a named portfolio without replacing an existing one.
 PortfolioResult portfolio_create(Portfolio *portfolio, const char *name);
+
+// Add a validated holding without changing the portfolio on failure.
+PortfolioResult portfolio_add_holding(
+    Portfolio *portfolio,
+    const Holding *holding
+);
 
 #endif
