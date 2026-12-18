@@ -49,8 +49,6 @@ Scope:
 - [x] Establish testing conventions.
 - [x] Commit and push the initial setup.
 
-### Remaining Phase 1 milestones
-
 ### Milestone 2 — CLI and input validation
 
 - [x] Implement initial menu with an exit option.
@@ -82,7 +80,24 @@ Scope:
 - [x] Test initialisation and resetting existing data.
 - [x] Complete Milestone 3 review.
 
-- [ ] Milestone 4 - Portfolio and holding management
+### Milestone 4 — Portfolio and holding management
+
+- [x] Create a named portfolio.
+- [x] Validate and trim portfolio names.
+- [x] Prevent replacement of an existing portfolio.
+- [x] Connect portfolio creation to the CLI.
+- [x] Test creation, invalid names and duplicate creation.
+- [ ] Add holdings.
+- [ ] Search holdings by ticker.
+- [ ] Display holdings.
+- [ ] Update holdings.
+- [ ] Remove holdings.
+- [ ] Reject duplicate holdings.
+- [ ] Validate ticker symbols, quantities and prices.
+- [ ] Handle empty portfolios and full capacity.
+- [ ] Test holding management.
+- [ ] Complete Milestone 4 review.
+
 - [ ] Milestone 5 - Portfolio valuation
 - [ ] Milestone 6 - Portfolio display and reporting
 - [ ] Milestone 7 - CSV persistence

@@ -21,6 +21,61 @@ static void assert_initial_state(const Portfolio *portfolio) {
     }
 }
 
+static void test_portfolio_creation(void) {
+    Portfolio portfolio;
+    portfolio_init(&portfolio);
+
+    /* Invalid arguments must not change the portfolio. */
+    assert(portfolio_create(NULL, "Main") ==
+           PORTFOLIO_INVALID_ARGUMENT);
+    assert(portfolio_create(&portfolio, NULL) ==
+           PORTFOLIO_INVALID_ARGUMENT);
+    assert_initial_state(&portfolio);
+
+    /* Empty and whitespace-only names must be rejected. */
+    assert(portfolio_create(&portfolio, "") ==
+           PORTFOLIO_INVALID_NAME);
+    assert(portfolio_create(&portfolio, " \t\n ") ==
+           PORTFOLIO_INVALID_NAME);
+    assert_initial_state(&portfolio);
+
+    /* A name with no room for its terminator must be rejected. */
+    char oversized[PORTFOLIO_NAME_CAPACITY + 1];
+    memset(oversized, 'A', sizeof(oversized) - 1);
+    oversized[sizeof(oversized) - 1] = '\0';
+
+    assert(portfolio_create(&portfolio, oversized) ==
+           PORTFOLIO_INVALID_NAME);
+    assert_initial_state(&portfolio);
+
+    /* Creation trims surrounding whitespace. */
+    assert(portfolio_create(&portfolio, "  Main Portfolio \t") ==
+           PORTFOLIO_OK);
+    assert(strcmp(portfolio.name, "Main Portfolio") == 0);
+    assert(portfolio.is_created);
+    assert(portfolio.base_currency == CURRENCY_USD);
+    assert(portfolio.holding_count == 0);
+
+    /* A second creation attempt must preserve the existing portfolio. */
+    assert(portfolio_create(&portfolio, "Replacement") ==
+           PORTFOLIO_ALREADY_CREATED);
+    assert(strcmp(portfolio.name, "Main Portfolio") == 0);
+    assert(portfolio.is_created);
+    assert(portfolio.holding_count == 0);
+
+    /* Accept the maximum name length: capacity minus one. */
+    portfolio_init(&portfolio);
+
+    char maximum_name[PORTFOLIO_NAME_CAPACITY];
+    memset(maximum_name, 'B', sizeof(maximum_name) - 1);
+    maximum_name[sizeof(maximum_name) - 1] = '\0';
+
+    assert(portfolio_create(&portfolio, maximum_name) ==
+           PORTFOLIO_OK);
+    assert(strcmp(portfolio.name, maximum_name) == 0);
+    assert(portfolio.is_created);
+}
+
 int main(void) {
     Portfolio portfolio;
 
@@ -43,8 +98,9 @@ int main(void) {
     /* Reset must remove the previously stored data. */
     portfolio_init(&portfolio);
     assert_initial_state(&portfolio);
+    test_portfolio_creation();
 
-    printf("Portfolio initialisation tests passed.\n");
+    printf("Portfolio tests passed.\n");
 
     return 0;
 }

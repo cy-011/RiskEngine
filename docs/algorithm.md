@@ -3,7 +3,7 @@
 This document descriobes implemented program logic.
 New algorithm will be added as features are developed.
 
-## Application Startup
+## 1. Application Startup
 
 ### Objective
 
@@ -34,7 +34,7 @@ No user input or portfolio data is processed at this stage.
 Time: 0(1).
 Space: 0(1).
 
-## Integer input validation
+## 2. Integer input validation
 
 ### Objective
 
@@ -97,7 +97,7 @@ Extra space: O(1), because the buffer has a fixed size.
 Automated tests verify valid input, rejected input, numeric boundaries,
 oversized-line recovery and EOF. Manual tests verify menu integration.
 
-## Main menu
+## 3. Main menu
 
 ### Objective
 
@@ -105,14 +105,19 @@ Repeat the menu until the user selects Exit or input ends.
 
 ### Algorithm
 
-1. Display the menu.
-2. Read a choice using read_int.
-3. Exit cleanly if input ends.
-4. Display an error and repeat if input is invalid.
-5. Exit when the choice is 1.
-6. Reject unsupported choices and repeat.
+1. Initialise the portfolio before entering the menu loop.
+2. Display Create Portfolio and Exit options.
+3. Read the menu choice using read_int.
+4. Exit cleanly if input ends.
+5. Display an error and repeat if input is invalid.
+6. For choice 1, reject creation if a portfolio already exists.
+7. Otherwise, read a name and attempt portfolio creation.
+8. Exit cleanly if input ends at the name prompt.
+9. Display the creation result and return to the menu.
+10. For choice 2, exit.
+11. Reject unsupported choices and repeat.
 
-## Decimal input validation
+## 4. Decimal input validation
   
 ### Objective
 
@@ -161,7 +166,7 @@ scientific notation, invalid text, trailing characters, empty input,
 NaN, infinity, overflow, underflow, oversized-line recovery, EOF
 and preservation of the previous value on failure.
 
-## String input validation
+## 5. String input validation
 
 ### Objective
 
@@ -212,7 +217,7 @@ Automated tests cover trimming, empty input, invalid destinations,
 capacity boundaries, oversized-line recovery, final input without
 a newline, EOF and preservation of the previous value on failure.
 
-## Portfolio data model
+## 6. Portfolio data model
 
 - Asset contains a ticker, display name and category.
 - Holding embeds an Asset, whole-share quantity, average purchase
@@ -233,7 +238,7 @@ a newline, EOF and preservation of the previous value on failure.
 - Arithmetic overflow checks will be added with valuation.
 - Average purchase prices are initially limited to whole cents.
 
-## Portfolio initialisation
+## 7. Portfolio initialisation
 
 ### Objective
 
@@ -273,3 +278,49 @@ no dynamic allocation is required.
 
 Automated tests verify initial state and resetting a portfolio
 that previously contained a name and holding.
+
+## 8. Portfolio creation
+
+### Objective
+
+Create one named portfolio without replacing an existing portfolio.
+
+### Input
+
+A pointer to an initialised Portfolio and a null-terminated name.
+
+### Output
+
+PORTFOLIO_OK, PORTFOLIO_INVALID_NAME,
+PORTFOLIO_ALREADY_CREATED or PORTFOLIO_INVALID_ARGUMENT.
+
+### Algorithm
+
+1. Reject null arguments.
+2. Reject creation if the portfolio already exists.
+3. Locate the name boundaries after excluding surrounding whitespace.
+4. Reject empty text or a name exceeding the destination capacity.
+5. Copy the trimmed name and append its null terminator.
+6. Mark the portfolio as created.
+7. Return PORTFOLIO_OK.
+
+### Assumptions and limitations
+
+- The portfolio must be initialised before creation.
+- The name must be a valid null-terminated string.
+- Names support up to 63 bytes plus the terminator.
+- Internal whitespace is preserved.
+- Failure leaves the portfolio unchanged.
+- Holdings remain empty and the base currency remains USD.
+- Data is not yet persisted between application runs.
+
+### Complexity
+
+Time: O(n), where n is the supplied name length.
+Extra space: O(1).
+
+### Validation
+
+Automated tests verify invalid arguments, invalid names, trimming,
+name-length boundaries, creation and prevention of replacement.
+Manual tests verify menu integration and EOF at the name prompt.

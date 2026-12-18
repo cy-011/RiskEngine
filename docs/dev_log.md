@@ -337,3 +337,64 @@ Begin Milestone 4 — Portfolio and holding management.
 ### Release status
 
 Unreleased. Phase 1 targets v0.1.0.
+
+## Session 6 — Portfolio creation
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 4 — Portfolio and holding management
+
+### Objectives and changes
+
+- Added portfolio creation result statuses.
+- Implemented name trimming and validation.
+- Prevented replacement of an existing portfolio.
+- Connected creation to the CLI.
+- Changed the exit option to 2.
+- Added automated creation tests.
+- Updated documentation and numbered algorithm sections.
+
+### Files created or modified
+
+- include/portfolio.h
+- src/portfolio.c
+- src/main.c
+- tests/test_portfolio.c
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+- All four automated test programs passed.
+- Creation tests covered invalid arguments, empty and oversized
+  names, trimming, maximum name length and duplicate creation.
+- Manual menu tests covered invalid names, successful creation,
+  duplicate creation, unsupported choices and exit.
+- EOF at the portfolio-name prompt exited cleanly.
+
+### Concepts learned
+
+- Separating application logic from terminal input
+- Explicit result statuses
+- Validation before changing state
+- Preserving existing data on failure
+- Switch-case scopes
+- Constructing boundary test data with memset
+
+### Financial concepts
+
+Created a named USD portfolio with no holdings.
+No valuation formulas were introduced.
+
+### Remaining work
+
+Add, search, display, update and remove holdings.
+Implement holding validation and capacity checks.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 4 remains in progress.

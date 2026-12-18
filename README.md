@@ -7,21 +7,17 @@ with C and Python.
 
 Phase 1 — Core Portfolio Management System is in development.
 
-The current application provides a minimal command-line menu with an
-exit option and strict integer input validation. It handles invalid
-input, numeric overflow, oversized lines and end-of-file.
+The CLI supports creating one named USD portfolio and prevents
+replacement of an existing portfolio. Portfolio names are trimmed
+and validated.
 
-A reusable decimal input reader is also implemented and tested.
-It is not yet connected to a portfolio-entry menu.
+Reusable integer, decimal and string input readers are implemented
+and tested. Asset, Holding and Portfolio structures are defined,
+with tested initialisation and reset behaviour.
 
-A reusable string reader trims surrounding whitespace, preserves
-internal spaces and rejects empty or oversized input. Portfolio
-name and ticker entry are not yet connected to the menu.
-
-Asset, Holding and Portfolio data structures are implemented.
-Portfolio initialisation and reset behaviour are tested.
-Portfolio creation and holding management are not yet connected
-to the menu.
+Holding management, valuation and CSV persistence are not yet
+implemented. Portfolio data currently lasts only for the running
+process.
 
 Portfolio management features are not yet implemented.
 
@@ -102,9 +98,15 @@ To verify the application manually:
 
     make run
 
-Check that invalid input displays an error, unsupported menu choices
-are rejected, and selecting 1 exits. At an empty prompt, Ctrl + D
-should exit cleanly.
+Check that invalid input and unsupported choices are rejected.
+Select 1 to create a portfolio, then confirm that another creation
+attempt preserves the existing portfolio. Select 2 to exit.
+
+Ctrl + D at an empty menu or portfolio-name prompt should exit cleanly.
+
+Creation tests cover invalid arguments, empty and oversized names,
+whitespace trimming, maximum name length, successful creation and
+prevention of replacement.
 
 Testing conventions:
 

@@ -21,7 +21,17 @@ typedef struct {
     bool is_created;
 } Portfolio;
 
+typedef enum {
+    PORTFOLIO_OK,
+    PORTFOLIO_INVALID_NAME,
+    PORTFOLIO_ALREADY_CREATED,
+    PORTFOLIO_INVALID_ARGUMENT
+} PortfolioResult;
+
 // Reset a valid portfolio object to its initial, uncreated state.
 void portfolio_init(Portfolio *portfolio);
+
+// Create a named portfolio without replacing an existing one.
+PortfolioResult portfolio_create(Portfolio *portfolio, const char *name);
 
 #endif
