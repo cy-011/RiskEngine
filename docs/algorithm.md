@@ -211,3 +211,65 @@ Extra space: O(1), using a fixed-size buffer.
 Automated tests cover trimming, empty input, invalid destinations,
 capacity boundaries, oversized-line recovery, final input without
 a newline, EOF and preservation of the previous value on failure.
+
+## Portfolio data model
+
+- Asset contains a ticker, display name and category.
+- Holding embeds an Asset, whole-share quantity, average purchase
+  price in cents and current price in cents.
+- Portfolio contains a name, base currency, fixed holding array,
+  active holding count and creation flag.
+
+### Design conventions
+
+- Tickers will be normalised to uppercase and unique per portfolio.
+- Ticker capacity: 15 bytes plus the null terminator.
+- Asset and portfolio name capacity: 63 bytes plus the terminator.
+- Portfolio capacity: 100 holdings.
+- Active holdings occupy indices zero through holding_count minus one.
+- Phase 1 uses USD and whole-share, long-only positions.
+- Prices use int64_t cents.
+- Holding-management functions will enforce quantity and price rules.
+- Arithmetic overflow checks will be added with valuation.
+- Average purchase prices are initially limited to whole cents.
+
+## Portfolio initialisation
+
+### Objective
+
+Reset a valid Portfolio object to an empty, uncreated state.
+
+### Input
+
+A pointer to a valid Portfolio object.
+
+### Output
+
+An empty name, zero holdings, USD base currency and is_created false.
+
+### Algorithm
+
+1. Assign a zero-initialised Portfolio value to the object.
+2. Explicitly set the base currency to USD.
+3. Explicitly mark the portfolio as uncreated.
+
+### Assumptions and limitations
+
+- The pointer must refer to a valid Portfolio.
+- Initialisation clears any previously stored data.
+- An uncreated portfolio differs from a created portfolio with
+  no holdings.
+
+### Complexity
+
+Time: O(H), where H is the allocated holding capacity.
+With the fixed capacity of 100, this is constant relative to the
+number of active holdings.
+
+The initialisation expression uses a fixed-size temporary value;
+no dynamic allocation is required.
+
+### Validation
+
+Automated tests verify initial state and resetting a portfolio
+that previously contained a name and holding.

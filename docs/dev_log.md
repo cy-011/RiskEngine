@@ -267,3 +267,73 @@ Begin Milestone 3 — Core data structures.
 ### Release status
 
 Unreleased. Phase 1 targets v0.1.0.
+
+## Session 5 - Core data structures
+
+### Phase and milestone
+
+Phase 1 - Core Portfolio Management System
+Milestone 3 - Core data structures
+
+### Objective and changes
+
+- Define Asset. Holding and Portfolio structures.
+- Added equity, ETF and other asset categories.
+- Selected whole-share quantities and int64_t prices in cents.
+- Established USD as the base currency.
+- Set fixed storage for 100 holdings.
+- Added portfolio initialisation and reset behaviour.
+- Added portfolio tests to the build and cleanup workflow.
+- Updated design and testing documentation.
+
+### Files created or modified
+
+- include/asset.h
+- include/holding.h
+- include/portfolio.h
+- src/portfolio.c
+- tests/test_portfolio.c
+- Makefile
+- .gitignore
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+- Existing integer, decimal and string tests passed.
+- Portfolio initialisation tests passed.
+- Resetting previously populated portfolio data passed.
+
+### Issues resolved
+
+Corrected currency, quantity and asset-category naming mismatches.
+
+### Concepts learned
+
+- Nested structures and fixed-size arrays
+- Fixed-width integer types
+- Boolean state flags
+- Zero-initialisation using a compound literal
+- Structure access through pointers
+- Const pointers and static test helpers
+
+### Financial concepts
+
+Separated asset identity from ownership information.
+Selected integer cents for stored prices and whole shares for quantities.
+Valuation and overflow checks remain future work.
+
+### Milestone review
+
+Clean build, all four automated test programs and staged whitespace
+checks passed. Milestone 3 — Core data structures completed.
+
+### Next steps
+
+Begin Milestone 4 — Portfolio and holding management.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.

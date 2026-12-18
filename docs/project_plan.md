@@ -70,7 +70,18 @@ Scope:
 - [x] Add automated string validation tests.
 - [x] Complete Milestone 2 review.
 
-- [ ] Milestone 3 - Core data structures
+### Milestone 3 — Core data structures
+
+- [x] Define Asset, Holding and Portfolio structures.
+- [x] Define asset categories.
+- [x] Establish ticker identifier conventions.
+- [x] Store prices as signed 64-bit integer cents.
+- [x] Use int for whole-share quantities.
+- [x] Set portfolio capacity to 100 holdings.
+- [x] Initialise an empty, uncreated portfolio.
+- [x] Test initialisation and resetting existing data.
+- [x] Complete Milestone 3 review.
+
 - [ ] Milestone 4 - Portfolio and holding management
 - [ ] Milestone 5 - Portfolio valuation
 - [ ] Milestone 6 - Portfolio display and reporting

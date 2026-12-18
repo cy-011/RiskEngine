@@ -1,8 +1,8 @@
 CC = clang
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Iinclude
 TARGET = riskengine
-SOURCES = src/main.c src/input.c
-HEADERS = include/input.h
+SOURCES = src/main.c src/input.c src/portfolio.c
+HEADERS = include/input.h include/asset.h include/holding.h include/portfolio.h
 
 .PHONY: all run clean test
 
@@ -23,7 +23,10 @@ tests/test_double: tests/test_double.c src/input.c include/input.h
 tests/test_string: tests/test_string.c src/input.c include/input.h
 	$(CC) $(CFLAGS) tests/test_string.c src/input.c -o tests/test_string
 
-test: tests/test_input tests/test_double tests/test_string
+tests/test_portfolio: tests/test_portfolio.c src/portfolio.c include/portfolio.h include/holding.h include/asset.h
+	$(CC) $(CFLAGS) tests/test_portfolio.c src/portfolio.c -o tests/test_portfolio
+
+test: tests/test_input tests/test_double tests/test_string tests/test_portfolio
 	{ printf '42\n  -7  \nabc\n12abc\n\n'; \
 	printf '2147483647\n-2147483648\n'; \
 	printf '2147483648\n-2147483649\n'; \
@@ -41,5 +44,7 @@ test: tests/test_input tests/test_double tests/test_string
 	printf '%0150d\n' 0; \
 	printf 'TSLA\nBTC'; } | ./tests/test_string
 
+	./tests/test_portfolio
+
 clean:
-	rm -f $(TARGET) tests/test_input tests/test_double tests/test_string
+	rm -f $(TARGET) tests/test_input tests/test_double tests/test_string tests/test_portfolio

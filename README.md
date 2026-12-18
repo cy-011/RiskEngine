@@ -18,6 +18,11 @@ A reusable string reader trims surrounding whitespace, preserves
 internal spaces and rejects empty or oversized input. Portfolio
 name and ticker entry are not yet connected to the menu.
 
+Asset, Holding and Portfolio data structures are implemented.
+Portfolio initialisation and reset behaviour are tested.
+Portfolio creation and holding management are not yet connected
+to the menu.
+
 Portfolio management features are not yet implemented.
 
 ## Core roadmap
@@ -85,6 +90,10 @@ String tests cover ordinary text, whitespace trimming, empty input,
 invalid destinations, destination capacity boundaries, oversized-line
 recovery, a final line without a newline and EOF. Rejected input
 leaves the previous string unchanged.
+
+Portfolio tests verify empty initial state and resetting previously
+populated data. Prices are represented as signed 64-bit integer cents,
+with fixed storage for up to 100 holdings.
 
 The current boundary fixtures assume a 32-bit int, as used by the
 macOS development environment.

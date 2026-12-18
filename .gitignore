@@ -66,3 +66,4 @@ dkms.conf
 /tests/test_input
 /tests/test_double
 /tests/test_string
+/tests/test_portfolio
