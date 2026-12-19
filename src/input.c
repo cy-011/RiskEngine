@@ -194,3 +194,84 @@ InputResult read_string(const char *prompt, char *value, size_t capacity)
 
     return INPUT_OK;
 }
+
+InputResult read_money(const char *prompt, int64_t *value)
+{
+    if (value == NULL)
+    {
+        return INPUT_INVALID;
+    }
+
+    char text[128];
+
+    // Reuse line reading, whitespace trimming and length checks.
+    InputResult result = read_string(prompt, text, sizeof(text));
+
+    if (result != INPUT_OK)
+    {
+        return result;
+    }
+
+    const char *cursor = text;
+    int64_t dollars = 0;
+    int64_t cents = 0;
+
+    // Require at least one digit before an optional decimal point.
+    if (*cursor < '0' || *cursor > '9')
+    {
+        return INPUT_INVALID;
+    }
+
+    while (*cursor >= '0' && *cursor <= '9')
+    {
+        int digit = *cursor - '0';
+
+        // Check before multiplying and adding to avoid overflow.
+        if (dollars > (INT64_MAX - digit) / 10)
+        {
+            return INPUT_INVALID;
+        }
+
+        dollars = dollars * 10 + digit;
+        cursor++;
+    }
+
+    if (*cursor == '.')
+    {
+
+        cursor++;
+
+        // A decimal point must be followed by one or two digits.
+        if (*cursor < '0' || *cursor > '9')
+        {
+            return INPUT_INVALID;
+        }
+
+        // The first fractional digit represents tens of cents.
+        cents = (*cursor - '0') * 10;
+        cursor++;
+
+        if (*cursor >= '0' && *cursor <= '9')
+        {
+            cents += *cursor - '0';
+            cursor++;
+        }
+    }
+
+    // Reject extra digits, internal spaces and other characters.
+    if (*cursor != '\0')
+    {
+        return INPUT_INVALID;
+    }
+
+    // Ensure conversion to cents fits before perfoming arithmetic.
+    if (dollars > (INT64_MAX - cents) / 100)
+    {
+        return INPUT_INVALID;
+    }
+
+    // Store the result only after every check succeeds.
+    *value = dollars * 100 + cents;
+
+    return INPUT_OK;
+}

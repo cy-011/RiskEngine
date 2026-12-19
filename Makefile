@@ -3,13 +3,14 @@ CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Iinclude
 
 BUILD_DIR = build
 TARGET = $(BUILD_DIR)/riskengine
-SOURCES = src/main.c src/input.c src/portfolio.c
-HEADERS = include/input.h include/asset.h include/holding.h include/portfolio.h
+SOURCES = src/main.c src/input.c src/portfolio.c src/cli.c
+HEADERS = include/input.h include/asset.h include/holding.h include/portfolio.h include/cli.h
 
 TEST_INPUT = $(BUILD_DIR)/test_input
 TEST_DOUBLE = $(BUILD_DIR)/test_double
 TEST_STRING = $(BUILD_DIR)/test_string
 TEST_PORTFOLIO = $(BUILD_DIR)/test_portfolio
+TEST_MONEY = $(BUILD_DIR)/test_money
 
 .PHONY: all run test clean
 
@@ -36,7 +37,10 @@ $(TEST_STRING): tests/test_string.c src/input.c include/input.h | $(BUILD_DIR)
 $(TEST_PORTFOLIO): tests/test_portfolio.c src/portfolio.c $(HEADERS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) tests/test_portfolio.c src/portfolio.c -o $(TEST_PORTFOLIO)
 
-test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO)
+$(TEST_MONEY): tests/test_money.c src/input.c include/input.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) tests/test_money.c src/input.c -o $(TEST_MONEY)
+
+test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY)
 	{ printf '42\n  -7  \nabc\n12abc\n\n'; \
 	printf '2147483647\n-2147483648\n'; \
 	printf '2147483648\n-2147483649\n'; \
@@ -52,6 +56,12 @@ test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO)
 	printf '%0150d\n' 0; \
 	printf 'TSLA\nBTC'; } | ./$(TEST_STRING)
 	./$(TEST_PORTFOLIO)
+	{ printf '150\n150.5\n150.05\n  0.50  \n0\n'; \
+	printf '92233720368547758.07\n'; \
+	printf '\nabc\n-1\n+1\n$$1\n1,000\n1e3\n'; \
+	printf '.50\n12.\n12.345\n92233720368547758.08\n'; \
+	printf '%0150d\n' 0; \
+	printf '2.50'; } | ./$(TEST_MONEY)
 
 clean:
-	rm -f $(TARGET) $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO)
+	rm -f $(TARGET) $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY)

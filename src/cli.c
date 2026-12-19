@@ -1,0 +1,204 @@
+#include <stdio.h>
+
+#include "cli.h"
+
+// Collect holding fields without modiying the portfolio.
+static InputResult read_holding(Holding *holding)
+{
+    InputResult result;
+    int category;
+
+    result = read_string(
+        "Ticker: ",
+        holding->asset.ticker,
+        sizeof(holding->asset.ticker)
+    );
+
+    if (result != INPUT_OK)
+    {
+        return result;
+    }
+
+    result = read_string(
+        "Asset name: ",
+        holding->asset.name,
+        sizeof(holding->asset.name)
+    );
+
+    if (result != INPUT_OK)
+    {
+        return result;
+    }
+
+    printf("Categories: 1. Equity 2. ETF 3. Other\n");
+    result = read_int("Category: ", &category);
+
+    if (result != INPUT_OK)
+    {
+        return result;
+    }
+
+    // Map user-facing choices to the internal enum values.
+    switch (category)
+    {
+        case 1:
+        holding->asset.category = ASSET_EQUITY;
+        break;
+
+        case 2:
+        holding->asset.category = ASSET_ETF;
+        break;
+
+        case 3:
+        holding->asset.category = ASSET_OTHER;
+        break;
+
+        default:
+        return INPUT_INVALID;
+    }
+
+    result = read_int("Whole-share quantity: ", &holding->quantity);
+
+    if (result != INPUT_OK)
+    {
+        return result;
+    }
+
+    result = read_money(
+        "Average purchase price per share (USD): ",
+        &holding->average_purchase_price_cents
+    );
+
+    if (result != INPUT_OK)
+    {
+        return result;
+    }
+
+    return read_money(
+        "Current price per share (USD): ",
+        &holding->current_price_cents
+    );
+}
+
+InputResult cli_create_portfolio(Portfolio *portfolio)
+{
+    if (portfolio == NULL)
+    {
+        printf("Portfolio is unavailble.\n");
+        return INPUT_INVALID;
+    }
+
+    // Prevent replacement before asking for another name.
+    if (portfolio->is_created)
+    {
+        printf("A portfolio already eists: %s\n", portfolio->name);
+        return INPUT_OK;
+    }
+
+    char name[PORTFOLIO_NAME_CAPACITY];
+    InputResult result =
+        read_string("Portfolio name: ", name, sizeof(name));
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid name. Enter 1 to %d bytes of text.\n",
+               PORTFOLIO_NAME_CAPACITY - 1);
+        return INPUT_INVALID;
+    }
+
+    PortfolioResult created = portfolio_create(portfolio, name);
+
+    if (created == PORTFOLIO_OK)
+    {
+        printf("Portfolio created: %s (USD)\n", portfolio->name);
+    }
+    else
+    {
+        printf("Portfolio could not be created.\n");
+    }
+
+    return INPUT_OK;
+}
+
+InputResult cli_add_holding(Portfolio *portfolio)
+{
+    if (portfolio == NULL)
+    {
+        printf("Portfolio is unavailble.\n");
+        return INPUT_INVALID;
+    }
+
+    // Reject unavailable operations before requesting any input.
+    if (!portfolio->is_created)
+    {
+        printf("Create a portfolio first.\n");
+        return INPUT_OK;
+    }
+
+    if (portfolio->holding_count >= PORTFOLIO_MAX_HOLDINGS)
+    {
+        printf("The portfolio is full.\n");
+        return INPUT_OK;
+    }
+
+    // Partial entry stays local until all validation aucceeds.
+    Holding holding = {0};
+    InputResult result = read_holding(&holding);
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid input. Holding was not added.\n");
+        return INPUT_INVALID;
+    }
+
+    PortfolioResult added = portfolio_add_holding(portfolio, &holding);
+
+    switch (added)
+    {
+        case PORTFOLIO_OK:
+            printf("Holding added successfully.\n");
+            break;
+
+        case PORTFOLIO_DUPLICATE_TICKER:
+            printf("That ticker already exists.\n");
+            break;
+
+        case PORTFOLIO_INVALID_TICKER:
+            printf("Invalid ticker format.\n");
+            break;
+
+        case PORTFOLIO_INVALID_ASSET_NAME:
+            printf("Invalid asset name.\n");
+            break;
+
+        case PORTFOLIO_INVALID_CATEGORY:
+            printf("Invalid asset category.\n");
+            break;
+
+        case PORTFOLIO_INVALID_QUANTITY:
+            printf("Quantity musy be greater than zero.\n");
+            break;
+
+        case PORTFOLIO_INVALID_PRICE:
+            printf("Purchase price must be positive; "
+                   "current price cannot be negative.\n");
+            break;
+
+        default:
+            printf("Holding could not be added.\n");
+            break;
+    }
+
+    // Domain results are handled above; input did not end.
+    return INPUT_OK;
+}
