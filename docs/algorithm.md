@@ -105,22 +105,19 @@ Repeat the menu until the user selects Exit or input ends.
 
 ### Algorithm
 
-### Algorithm
-
 1. Initialise the portfolio before entering the menu loop.
-2. Display Create Portfolio, Add Holding and Exit options.
+2. Display the five menu options.
 3. Read the menu choice using read_int.
 4. Exit cleanly if menu input ends.
 5. Display an error and repeat if menu input is invalid.
-6. For choice 1, call cli_create_portfolio to collect a name,
-   attempt creation and display the result.
-7. For choice 2, call cli_add_holding to collect holding details,
-   attempt addition and display the result.
-8. For choice 3, display the exit message and end the program.
-9. For unsupported choices, display an error.
-10. If either CLI action returns INPUT_END, display the
-    input-ended message and exit.
-11. Otherwise, display the menu again.
+6. Choice 1 calls cli_create_portfolio.
+7. Choice 2 calls cli_add_holding.
+8. Choice 3 calls cli_display_holdings.
+9. Choice 4 calls cli_find_holding.
+10. Choice 5 exits.
+11. Unsupported choices display an error.
+12. If a CLI action returns INPUT_END, exit cleanly.
+13. Otherwise, display the menu again.
 
 ## 4. Decimal input validation
   
@@ -474,3 +471,90 @@ Collect a holding and attempt addition without storing partial input.
 
 Manual checks cover successful addition, duplicates, invalid money,
 zero quantity, retry after rejection, zero current price and EOF.
+
+## 12. Holding lookup
+
+### Objective
+
+Find a stored holding using a case-insensitive ticker.
+
+### Input
+
+A valid portfolio pointer and a ticker string.
+
+### Output
+
+A const pointer to the matching holding, or NULL.
+
+### Algorithm
+
+1. Reject null arguments or an uncreated portfolio.
+2. Validate and normalise the ticker using normalise_ticker.
+3. Compare the normalised ticker against each active holding.
+4. Return the matching holding's address.
+5. Return NULL if no match exists.
+
+### Assumptions and limitations
+
+- NULL represents invalid input, unavailable state or no match.
+- The returned pointer refers to portfolio-owned storage.
+- The caller must not free the returned pointer.
+- Removal or rearrangement may change which holding occupies a slot.
+- Lookup does not modify portfolio or query data.
+
+### Complexity
+
+Time: O(h), where h is the active holding count.
+Extra space: O(1).
+
+### Validation
+
+Automated tests cover matching, case normalisation, missing tickers,
+invalid input, empty and uncreated portfolios, returned addresses
+and preservation of existing data.
+
+## 13. Holding display and CLI search
+
+### Objective
+
+Display stored holding fields and allow interactive ticker lookup.
+
+### Algorithm
+
+1. Reject unavailable or uncreated portfolios.
+2. Report an empty portfolio without requesting a search ticker.
+3. For full display, visit each active holding.
+4. For search, read a ticker and propagate EOF to main.
+5. Call portfolio_find_holding and report an unsuccessful lookup.
+6. Display matching data using the shared display_holding helper.
+
+### Display fields
+
+Ticker, asset name, category, quantity, average purchase price
+and current price.
+
+### Monetary formatting
+
+Whole dollars = price_cents / 100.
+Remaining cents = price_cents % 100.
+
+Print cents with two digits using PRId64-compatible formatting.
+
+### Assumptions and limitations
+
+- Stored prices are non-negative integer cents.
+- Display does not calculate valuation or profit and loss.
+- Invalid ticker format and missing holdings share a lookup message.
+- These operations do not modify portfolio data.
+
+### Complexity
+
+Full display: O(h).
+Interactive lookup: O(h), plus input processing.
+Extra space: O(1).
+
+### Validation
+
+Manual checks cover uncreated and empty portfolios, populated display,
+two-decimal price formatting, mixed-case lookup, invalid and missing
+tickers, empty input and EOF.

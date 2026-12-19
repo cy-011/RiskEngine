@@ -48,4 +48,12 @@ PortfolioResult portfolio_add_holding(
     const Holding *holding
 );
 
+// Find a holing using a case-insensitive ticker.
+// Return NULL for invalid input, an uncreated portfolio or no match.
+// The returned pointer referes to portfolio-owned storage.
+const Holding *portfolio_find_holding(
+    const Portfolio *portfolio,
+    const char *ticker
+);
+
 #endif

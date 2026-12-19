@@ -240,3 +240,41 @@ PortfolioResult portfolio_add_holding(
 
     return PORTFOLIO_OK;
 }
+
+const Holding *portfolio_find_holding(
+    const Portfolio *portfolio,
+    const char *ticker
+)
+{
+    // validate pointers before accessing their contents.
+    if (portfolio == NULL || ticker == NULL)
+    {
+        return NULL;
+    }
+
+    if (!portfolio->is_created)
+    {
+        return NULL;
+    }
+
+    // Normalise the search text using the sale rules as additions.
+    char normalised[TICKER_CAPACITY];
+
+    if (!normalise_ticker(ticker, normalised))
+    {
+        return NULL;
+    }
+
+    // Search only the active portion of the holdings array.
+    for (size_t i = 0; i < portfolio->holding_count; i++)
+    {
+        if (strcmp(portfolio->holdings[i].asset.ticker,
+                   normalised) == 0)
+        {
+            // Return the address of the existing holding, not a copy.
+            return &portfolio->holdings[i];
+        }
+    }
+
+    return NULL;
+}

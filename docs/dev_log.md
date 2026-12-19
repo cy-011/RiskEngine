@@ -486,3 +486,157 @@ Prices are stored in integer cents.
 
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 4 remains in progress.
+
+## Session 8 — Monetary input and CLI holding entry
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 4 — Portfolio and holding management
+
+### Objectives and changes
+
+- Added read_money to convert monetary text directly into int64_t cents.
+- Added overflow checks before multiplication and addition.
+- Added automated monetary input tests.
+- Created cli.h and cli.c for terminal interaction.
+- Moved portfolio-creation interaction from main into the CLI module.
+- Connected holding entry to the menu.
+- Updated menu options: 1 creates, 2 adds a holding, 3 exits.
+- Updated README, project progress and algorithm sections 3, 9, 10 and 11.
+
+### Files created or modified
+
+- include/input.h
+- src/input.c
+- tests/test_money.c
+- include/cli.h
+- src/cli.c
+- src/main.c
+- Makefile
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All five automated test programs passed.
+
+Monetary tests cover whole dollars, fractional digits, whitespace,
+zero, INT64_MAX cents, overflow, invalid formats, oversized input
+recovery and EOF.
+
+Manual CLI checks passed for creation, successful holding addition,
+duplicate rejection, invalid money, zero quantity, retry after
+rejection, zero current price, exit and EOF during holding entry.
+
+### Issues resolved
+
+- Restored the optional decimal-point parsing block in read_money.
+- Corrected cli_add_holding to propagate INPUT_END only when input ends.
+
+### Concepts learned
+
+- Exact monetary parsing without floating-point conversion
+- Checking arithmetic bounds before performing operations
+- Separating menu flow, CLI interaction and portfolio rules
+- Propagating input statuses between functions
+- Keeping partial entry local until validation succeeds
+
+### Financial concepts
+
+Monetary input supports up to two fractional digits.
+Purchase prices must be positive; current prices may be zero.
+Stored prices remain integer cents per share.
+
+### Remaining work
+
+- Holding search and display
+- Holding updates and removal
+- Remaining Milestone 4 tests and review
+- Automated CLI integration tests
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 4 remains in progress.
+
+### Version control
+
+The tested implementation was committed and pushed as a checkpoint
+before the documentation updates.
+
+## Session 9 — Holding search and display
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 4 — Portfolio and holding management
+
+### Objectives and changes
+
+- Added case-insensitive holding lookup.
+- Returned const pointers to portfolio-owned holdings.
+- Added shared holding display and category-name helpers.
+- Displayed prices directly from integer cents using PRId64.
+- Connected holding display and search to the CLI.
+- Changed Exit to menu option 5.
+- Added lookup tests.
+- Updated project progress and algorithm sections 3, 12 and 13.
+- Reorganised README to remove repeated and outdated information.
+
+### Files created or modified
+
+- include/portfolio.h
+- src/portfolio.c
+- include/cli.h
+- src/cli.c
+- src/main.c
+- tests/test_portfolio.c
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All five automated test programs passed.
+
+Lookup tests covered matching, case normalisation, missing tickers,
+invalid arguments, empty and uncreated portfolios, returned addresses
+and preservation of portfolio and query data.
+
+Manual checks covered search and display before creation, empty
+portfolios, populated display, price formatting, matching and missing
+tickers, invalid and empty search input, exit and EOF during search.
+
+### Issues resolved
+
+Corrected portfolio_finding_holding to portfolio_find_holding in
+the header declaration and function definition.
+
+### Concepts learned
+
+- Returning pointers to existing structures
+- Const access to portfolio-owned data
+- Linear search
+- Shared display helpers
+- Portable int64_t formatting with inttypes.h and PRId64
+- Formatting integer cents without floating-point conversion
+
+### Financial concepts
+
+Displayed stored per-share prices.
+Valuation, allocation and profit/loss calculations remain future work.
+
+### Remaining work
+
+- Holding updates and removal
+- Remaining Milestone 4 tests and review
+- Automated CLI integration tests
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 4 remains in progress.

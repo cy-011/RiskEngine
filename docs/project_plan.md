@@ -88,15 +88,17 @@ Scope:
 - [x] Connect portfolio creation to the CLI.
 - [x] Test creation, invalid names and duplicate creation.
 - [x] Add holdings.
-- [ ] Search holdings by ticker.
-- [ ] Display holdings.
+- [x] Search holdings by ticker.
+- [x] Display holdings.
 - [ ] Update holdings.
 - [ ] Remove holdings.
 - [x] Reject duplicate holdings.
 - [x] Validate ticker symbols, quantities and prices.
 - [x] Reject additions before portfolio creation and at full capacity.
-- [ ] Handle empty portfolios when displaying, updating and removing holdings.
+- [ ] Handle empty portfolios when updating and removing holdings.
 - [ ] Test holding management.
+- [x] Test lookup, case normalisation, missing tickers and invalid arguments.
+- [x] Handle uncreated and empty portfolios during search and display.
 - [x] Test holding addition, invalid fields, duplicates and capacity.
 - [x] Connect holding addition to the CLI.
 - [x] Parse monetary input directly into integer cents.

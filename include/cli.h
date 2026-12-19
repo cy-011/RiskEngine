@@ -12,4 +12,10 @@ InputResult cli_create_portfolio(Portfolio *portfolio);
 // Return INPUT_END if input ends during entry.
 InputResult cli_add_holding(Portfolio *portfolio);
 
+// Display every holding, handling uncreated and empty portfolio.
+void cli_display_holdings(const Portfolio *portfolio);
+
+// Prompt for a ticker and display its matching holding, if found.
+InputResult cli_find_holding(const Portfolio *portfolio);
+
 #endif

@@ -1,155 +1,231 @@
 # RiskEngine
 
-A portfolio risk analysis and management engine developed progressively
-with C and Python.
+A portfolio management and risk analysis project, starting with a C
+command-line application and planned Python analytics.
 
 ## Current status
 
 Phase 1 — Core Portfolio Management System is in development.
+The first release, v0.1.0, has not yet been published.
 
-The CLI supports creating one named USD portfolio and prevents
-replacement of an existing portfolio. Portfolio names are trimmed
-and validated.
+### Implemented features
 
-Reusable integer, decimal and string input readers are implemented
-and tested. Asset, Holding and Portfolio structures are defined,
-with tested initialisation and reset behaviour.
+- Create one named USD portfolio.
+- Prevent replacement of an existing portfolio.
+- Add validated holdings.
+- Normalise tickers to uppercase and reject duplicates.
+- Display all holdings.
+- Find a holding by ticker, ignoring letter case.
+- Handle uncreated and empty portfolios.
+- Validate integer, decimal, string and monetary input.
+- Handle invalid input, numeric overflow, oversized lines and EOF.
 
-The CLI supports creating one named USD portfolio and adding holdings.
-Holding entry validates tickers, names, categories, whole-share
-quantities and prices. Duplicate tickers are rejected.
+Portfolio data is held in memory and is lost when the application exits.
 
-Monetary input is converted directly from text into integer cents,
-without floating-point conversion. Supported forms include 150,
-150.5 and 150.50, with surrounding whitespace permitted.
+### Remaining Phase 1 features
 
-Searching, displaying, updating and removing holdings, valuation and
-CSV persistence remain planned. Data lasts only for the running process.
-
-Holding entry is not yet connected to the CLI. Searching, displaying,
-updating and removing holdings, valuation and CSV persistence remain
-planned.
-
-Portfolio management features are not yet implemented.
+- Update and remove holdings.
+- Calculate market value, cost basis and allocation.
+- Calculate unrealised profit and loss.
+- Save and load portfolio data using CSV.
+- Complete testing, documentation and release verification.
 
 ## Core roadmap
 
-1. Core portfolio management — C
-2. Market data processing — Python
-3. Statistical risk analysis — C and Python
+| Phase | Focus | Technology | Target release |
+|---|---|---|---|
+| 1 | Core portfolio management | C | v0.1.0 |
+| 2 | Historical market data processing | Python | v0.2.0 |
+| 3 | Statistical risk analysis | C and Python | v0.3.0 |
 
-These three phases define the initial project scope.
-Further extensions will be considered after the core is complete.
-
-## Planned Phase 1 features
-
-- Create and manage a single portfolio
-- Add, update and remove holdings
-- Calculate portfolio value and allocation
-- Calculate unrealised profit and loss
-- Save and load portfolio data using CSV files
-
-Initial assumptions: long-only positions, whole-share quantities,
-USD as the base currency and manually entered prices.
+Phases 1–3 define the initial project scope. Later phases remain optional
+extensions, considered after the core is complete, tested and documented.
 
 ## Requirements
 
 - Clang with C11 support
 - Make
-- Git
+- Git, for cloning and version control
 
-The initial build workflow targets macOS.
+The current build workflow targets macOS. Integer boundary test fixtures
+assume a 32-bit int.
 
 ## Build and run
-Compiled application and test executables are generated in build/.
-Use make run to launch the application and make test to run tests.
-The build directory is ignored by Git.
 
 From the repository root:
 
-    make
-    make run
+```bash
+make
+make run
+```
 
-Remove the compiled executable:
+Run all automated tests:
 
-    make clean
+```bash
+make test
+```
+
+Remove generated application and test executables:
+
+```bash
+make clean
+```
+
+Compiled executables are generated in build/, which is created
+automatically and ignored by Git. The clean command leaves the directory
+itself in place.
+
+## Usage
+
+The current menu provides:
+
+```text
+1. Create Portfolio
+2. Add Holding
+3. Display Holdings
+4. Find Holding
+5. Exit
+```
+
+Create a portfolio before adding holdings.
+
+Holding entry requests:
+
+- Ticker
+- Asset name
+- Category: Equity, ETF or Other
+- Whole-share quantity
+- Average purchase price per share in USD
+- Current price per share in USD
+
+Select Display Holdings to inspect all stored holdings, or Find Holding
+to search for one ticker.
+
+### Example holding
+
+| Field | Example |
+|---|---|
+| Ticker | AAPL |
+| Asset name | Apple |
+| Category | Equity |
+| Quantity | 10 |
+| Average purchase price | 150.05 |
+| Current price | 165.00 |
+
+Searches for AAPL, aapl and AaPl identify the same holding.
+
+### Input behaviour
+
+- Surrounding whitespace is trimmed from names and input text.
+- Internal spaces in names are preserved.
+- Invalid field input cancels the current holding entry.
+- Rejected additions do not store partial holdings.
+- Duplicate checking currently occurs after all fields are entered.
+- Ctrl + D at an empty input prompt exits cleanly.
+
+## Data model and validation
+
+| Component | Responsibility |
+|---|---|
+| Asset | Ticker, display name and asset category |
+| Holding | Asset, quantity, average purchase price and current price |
+| Portfolio | Name, USD base currency and up to 100 holdings |
+
+Phase 1 uses a single portfolio, long-only positions, whole shares and
+manually entered prices.
+
+### Ticker rules
+
+- Up to 15 ASCII characters.
+- The first character must be a letter.
+- Remaining characters may be letters, digits, periods or hyphens.
+- Stored tickers are uppercase and unique within the portfolio.
+
+These are project-specific conventions. Exchange identity is not yet
+represented, so tickers are assumed to identify assets within the
+selected dataset.
+
+### Names
+
+Asset and portfolio names support up to 63 bytes plus the null
+terminator. Empty and whitespace-only names are rejected.
+
+### Quantities and prices
+
+- Quantities must be positive whole numbers.
+- Average purchase prices must be greater than zero.
+- Current prices may be zero but cannot be negative.
+- Prices are stored as signed 64-bit integer cents.
+
+Monetary input is converted directly from text without floating-point
+conversion.
+
+| Accepted input | Stored cents |
+|---|---:|
+| 150 | 15000 |
+| 150.5 | 15050 |
+| 150.05 | 15005 |
+| 0.00 | 0 |
+
+Monetary input rejects signs, currency symbols, commas, scientific
+notation, missing whole-dollar digits and more than two fractional
+digits. Values exceeding the int64_t cents range are rejected.
+
+The separate decimal reader supports general finite double values;
+monetary entry uses the stricter integer-cent parser.
 
 ## Verification and testing
 
-Build and run the automated input tests:
+Five automated test programs run through make test:
 
-    make test
+| Test file | Coverage |
+|---|---|
+| tests/test_input.c | Integer parsing, boundaries, overflow, invalid input, oversized-line recovery and EOF |
+| tests/test_double.c | Decimal parsing, scientific notation, finite-value checks, range errors and recovery |
+| tests/test_string.c | Whitespace trimming, empty input, destination capacity, oversized input and EOF |
+| tests/test_money.c | Exact cents conversion, supported formats, overflow boundaries, rejected formats and recovery |
+| tests/test_portfolio.c | Initialisation, creation, holding validation, duplicates, capacity and ticker lookup |
 
-The tests cover:
+Tests also check preservation of previous values on rejected input,
+caller-owned holding data during normalisation, and stored holdings
+when capacity is exceeded.
 
-- Valid positive and negative integers
-- Surrounding whitespace
-- Non-numeric input
-- Trailing non-whitespace characters
-- Empty input
-- Minimum and maximum int values
-- Values outside the int and long ranges
-- Oversized input and recovery on the next line
-- End-of-file
-- Preservation of the previous value when input is rejected
+### Manual CLI verification
 
-Decimal tests additionally cover scientific notation, NaN, infinity,
-overflow, underflow and recovery after oversized input.
+Verify these behaviours with make run:
 
-String tests cover ordinary text, whitespace trimming, empty input,
-invalid destinations, destination capacity boundaries, oversized-line
-recovery, a final line without a newline and EOF. Rejected input
-leaves the previous string unchanged.
+- Search and display before portfolio creation request creation first.
+- A created portfolio with no holdings reports its empty state.
+- Valid holding entry succeeds.
+- Duplicate tickers are rejected regardless of letter case.
+- Invalid entry does not store a partial holding.
+- Display formats prices with exactly two decimal places.
+- Search handles matching, missing and invalid tickers.
+- EOF during an input prompt exits cleanly.
 
-Portfolio tests verify empty initial state and resetting previously
-populated data. Prices are represented as signed 64-bit integer cents,
-with fixed storage for up to 100 holdings.
+CLI interaction and output formatting have been checked manually.
+Automated CLI integration tests remain planned.
 
-Holding tests cover successful addition, ticker normalisation,
-asset-name trimming, preservation of caller input, invalid fields,
-case-insensitive duplicate rejection, zero current prices and full
-capacity. Capacity tests verify that rejected additions preserve
-existing holdings.
+### Testing conventions
 
-The current boundary fixtures assume a 32-bit int, as used by the
-macOS development environment.
-
-To verify the application manually:
-
-    make run
-
-Select 1 to create a portfolio, 2 to add a holding and 3 to exit.
-Verify successful addition, duplicate rejection and recovery after
-invalid entry. Ctrl + D at an empty input prompt should exit cleanly.
-
-Five automated test programs cover integer, decimal, string, monetary
-input and portfolio operations. Monetary tests include exact int64_t
-boundaries, invalid formats, oversized-line recovery and EOF.
-
-Ctrl + D at an empty menu or portfolio-name prompt should exit cleanly.
-
-Creation tests cover invalid arguments, empty and oversized names,
-whitespace trimming, maximum name length, successful creation and
-prevention of replacement.
-
-Testing conventions:
-
-- Place C test files in tests/ using the name test_<module>.c.
-- Test normal behaviour, invalid inputs and boundary conditions.
-- Add automated tests alongside implemented functionality.
+- Place C test sources in tests/ using test_<module>.c names.
+- Test normal behaviour, invalid inputs and boundaries.
+- Add tests alongside implemented functionality.
 - Run make test after relevant changes.
 
 ## Project structure
 
-- src/ — C source files
-- include/ — C header files
-- tests/ — Automated tests
-- docs/ — Project plan, algorithms and development log
-- Makefile — Build, run and clean commands
-- build/ — Generated executables; created automatically and ignored by Git
-
-Git does not track empty directories. Some directories will appear
-in fresh clones only after files are added.
+| Location | Purpose |
+|---|---|
+| src/main.c | Application startup, menu dispatch and exit handling |
+| src/cli.c | User prompts and display functions |
+| src/input.c | Reusable input readers |
+| src/portfolio.c | Portfolio operations and validation |
+| include/ | Public declarations and data structures |
+| tests/ | Automated C test sources |
+| docs/ | Project plan, algorithms and development log |
+| build/ | Generated executables, ignored by Git |
+| Makefile | Build, run, test and cleanup commands |
 
 ## Documentation
 
@@ -157,10 +233,17 @@ in fresh clones only after files are added.
 - [Algorithms](docs/algorithm.md)
 - [Development log](docs/dev_log.md)
 
-## Limitations
+## Current limitations
 
-RiskEngine is an educational project under active development.
-It is not intended to provide investment advice.
+- Only one USD portfolio is supported.
+- Holdings use whole-share quantities and prices in whole cents.
+- Data is not persisted between runs.
+- Prices are entered manually.
+- Holding updates, removal and financial calculations remain planned.
+- Fixed-size arrays limit the portfolio to 100 holdings.
+- Input readers use fixed-size buffers.
+- The application is an educational project and does not provide
+  investment advice.
 
 ## License
 

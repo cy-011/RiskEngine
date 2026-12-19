@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <inttypes.h>
 
 #include "cli.h"
 
@@ -200,5 +201,122 @@ InputResult cli_add_holding(Portfolio *portfolio)
     }
 
     // Domain results are handled above; input did not end.
+    return INPUT_OK;
+}
+
+// Convert an asset category into readable display text.
+static const char *category_name(AssetCategory category)
+{
+    switch (category)
+    {
+        case ASSET_EQUITY:
+            return "Equity";
+
+        case ASSET_ETF:
+            return "ETF";
+
+        case ASSET_OTHER:
+            return "Other";
+
+        default:
+            return "Unknown";
+    }
+}
+
+// Prices are non-negative and store as integer cents.
+static void display_holding(const Holding *holding)
+{
+    printf("\nTicker: %s\n", holding->asset.ticker);
+    printf("Asset: %s\n", holding->asset.name);
+    printf("Category: %s\n", category_name(holding->asset.category));
+    printf("Quantity: %d\n", holding->quantity);
+
+    // Division gives whole dollars; remainder gives cents.
+    printf("Average purchase price: USD %" PRId64 ".%02" PRId64 "\n",
+            holding->average_purchase_price_cents / 100,
+            holding->average_purchase_price_cents % 100);
+
+    printf("Current  price: USD %" PRId64 ".%02" PRId64 "\n",
+            holding->current_price_cents / 100,
+            holding->current_price_cents % 100);
+}
+
+void cli_display_holdings(const Portfolio *portfolio)
+{
+    if (portfolio == NULL)
+    {
+        printf("Portfolio is unavailable.\n");
+        return;
+    }
+
+    if (!portfolio->is_created)
+    {
+        printf("Create a portfolio first.\n");
+        return;
+    }
+
+    printf("\nPortfolio: %s (USD)\n", portfolio->name);
+    printf("Holding: %zu\n", portfolio->holding_count);
+
+    if (portfolio->holding_count == 0)
+    {
+        printf("No holdings in this portfolio.\n");
+        return;
+    }
+
+    // Display only active holdings.
+    for (size_t i = 0; i < portfolio->holding_count; i ++)
+    {
+        display_holding(&portfolio->holdings[i]);
+    }
+}
+
+InputResult cli_find_holding(const Portfolio *portfolio)
+{
+    if (portfolio == NULL)
+    {
+        printf("Portfolio is unavailable.\n");
+        return INPUT_INVALID;
+    }
+
+    // Avoid prompting when there are no holdings to search.
+    if (!portfolio->is_created)
+    {
+        printf("Create a portfolio first.\n");
+        return INPUT_OK;
+    }
+
+    if (portfolio->holding_count == 0)
+    {
+        printf("No holdings in this portfolio.\n");
+        return INPUT_OK;
+    }
+
+    char ticker[TICKER_CAPACITY];
+    InputResult result =
+        read_string("Ticke to find: ", ticker, sizeof(ticker));
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid ticker input.\n");
+        return INPUT_INVALID;
+    }
+
+    // Lookup normalises the ticker without modifying the portfolio.
+    const Holding *holding = portfolio_find_holding(portfolio, ticker);
+
+    if (holding == NULL)
+    {
+        printf("No matching holding found or ticker format is invalid.\n");
+        return INPUT_OK;
+    }
+
+    display_holding(holding);
+
     return INPUT_OK;
 }

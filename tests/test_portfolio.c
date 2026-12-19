@@ -302,6 +302,80 @@ static void test_holding_capacity(void)
     }
 }
 
+static void test_find_holding(void)
+{
+    Portfolio portfolio;
+    portfolio_init(&portfolio);
+
+    /* Reject invalid arguments and an uncreated portfolio. */
+    assert(portfolio_find_holding(NULL, "AAPL") == NULL);
+    assert(portfolio_find_holding(&portfolio, NULL) == NULL);
+    assert(portfolio_find_holding(&portfolio, "AAPL") == NULL);
+
+    assert(portfolio_create(&portfolio, "Search Test") ==
+           PORTFOLIO_OK);
+
+    /* A created but empty portfolio has no matching holding. */
+    assert(portfolio_find_holding(&portfolio, "AAPL") == NULL);
+
+    Holding holding = {
+        .asset = {
+            .ticker = "AAPL",
+            .name = "Apple",
+            .category = ASSET_EQUITY
+        },
+        .quantity = 10,
+        .average_purchase_price_cents = 15000,
+        .current_price_cents = 16500
+    };
+
+    assert(portfolio_add_holding(&portfolio, &holding) ==
+           PORTFOLIO_OK);
+
+    strcpy(holding.asset.ticker, "BRK.B");
+    strcpy(holding.asset.name, "Berkshire Hathaway");
+
+    assert(portfolio_add_holding(&portfolio, &holding) ==
+           PORTFOLIO_OK);
+
+    /* Return the stored holding's address, including for mixed case. */
+    assert(portfolio_find_holding(&portfolio, "AAPL") ==
+           &portfolio.holdings[0]);
+    assert(portfolio_find_holding(&portfolio, "aApL") ==
+           &portfolio.holdings[0]);
+    assert(portfolio_find_holding(&portfolio, "brk.b") ==
+           &portfolio.holdings[1]);
+
+    /* Confirm that the returned pointer exposes the stored data. */
+    const Holding *found = portfolio_find_holding(&portfolio, "aapl");
+
+    assert(found != NULL);
+    assert(found->quantity == 10);
+    assert(found->average_purchase_price_cents == 15000);
+
+    /* Reject missing tickers and invalid search formats. */
+    assert(portfolio_find_holding(&portfolio, "MSFT") == NULL);
+    assert(portfolio_find_holding(&portfolio, "") == NULL);
+    assert(portfolio_find_holding(&portfolio, "1ABC") == NULL);
+    assert(portfolio_find_holding(&portfolio, "AA PL") == NULL);
+
+    /* Reject an array without a terminator within ticker capacity. */
+    char unterminated[TICKER_CAPACITY];
+    memset(unterminated, 'A', sizeof(unterminated));
+
+    assert(portfolio_find_holding(&portfolio, unterminated) == NULL);
+
+    /* Lookup must not modify the portfolio or the search text. */
+    char query[] = "aapl";
+
+    assert(portfolio_find_holding(&portfolio, query) ==
+           &portfolio.holdings[0]);
+    assert(strcmp(query, "aapl") == 0);
+    assert(portfolio.holding_count == 2);
+    assert(strcmp(portfolio.holdings[0].asset.ticker, "AAPL") == 0);
+    assert(strcmp(portfolio.holdings[1].asset.ticker, "BRK.B") == 0);
+}
+
 int main(void) {
     Portfolio portfolio;
 
@@ -328,6 +402,7 @@ int main(void) {
     test_add_holding();
     test_invalid_holding();
     test_holding_capacity();
+    test_find_holding();
 
     printf("Portfolio tests passed.\n");
 
