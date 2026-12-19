@@ -98,7 +98,10 @@ Scope:
 - [ ] Handle empty portfolios when displaying, updating and removing holdings.
 - [ ] Test holding management.
 - [x] Test holding addition, invalid fields, duplicates and capacity.
-- [ ] Connect holding addition to the CLI.
+- [x] Connect holding addition to the CLI.
+- [x] Parse monetary input directly into integer cents.
+- [x] Test monetary format validation and overflow boundaries.
+- [x] Verify CLI addition, duplicate rejection, invalid input and EOF.
 - [ ] Complete Milestone 4 review.
 
 - [ ] Milestone 5 - Portfolio valuation

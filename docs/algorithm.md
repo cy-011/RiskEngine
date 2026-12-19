@@ -105,17 +105,22 @@ Repeat the menu until the user selects Exit or input ends.
 
 ### Algorithm
 
+### Algorithm
+
 1. Initialise the portfolio before entering the menu loop.
-2. Display Create Portfolio and Exit options.
+2. Display Create Portfolio, Add Holding and Exit options.
 3. Read the menu choice using read_int.
-4. Exit cleanly if input ends.
-5. Display an error and repeat if input is invalid.
-6. For choice 1, reject creation if a portfolio already exists.
-7. Otherwise, read a name and attempt portfolio creation.
-8. Exit cleanly if input ends at the name prompt.
-9. Display the creation result and return to the menu.
-10. For choice 2, exit.
-11. Reject unsupported choices and repeat.
+4. Exit cleanly if menu input ends.
+5. Display an error and repeat if menu input is invalid.
+6. For choice 1, call cli_create_portfolio to collect a name,
+   attempt creation and display the result.
+7. For choice 2, call cli_add_holding to collect holding details,
+   attempt addition and display the result.
+8. For choice 3, display the exit message and end the program.
+9. For unsupported choices, display an error.
+10. If either CLI action returns INPUT_END, display the
+    input-ended message and exit.
+11. Otherwise, display the menu again.
 
 ## 4. Decimal input validation
   
@@ -376,7 +381,6 @@ PORTFOLIO_OK or a specific validation failure status.
 - Ticker conventions are project-specific and omit exchange identity.
 - Prices are already integer cents; text conversion is separate.
 - Valuation overflow checks belong to later calculation functions.
-- Holding addition is not yet connected to the CLI.
 
 ### Complexity
 
@@ -390,3 +394,83 @@ Extra space: O(1), using fixed-size local storage.
 Automated tests cover addition, normalisation, trimming, duplicates,
 invalid fields, uncreated portfolios, capacity limits and recovery
 after rejected additions.
+
+## 10. Monetary input
+
+### Objective
+
+Read a non-negative monetary amount directly into int64_t cents.
+
+### Input
+
+An optional prompt, a valid output pointer and a line of text.
+
+### Output
+
+INPUT_OK, INPUT_INVALID or INPUT_END.
+
+### Algorithm
+
+1. Reject a null output pointer.
+2. Read and trim text using read_string.
+3. Require at least one whole-dollar digit.
+4. Accumulate dollar digits, checking overflow before each operation.
+5. If a decimal point exists, require one or two fractional digits.
+6. Convert fractional digits into cents.
+7. Reject remaining characters.
+8. Check that dollars multiplied by 100 plus cents fits int64_t.
+9. Store the result only after all checks succeed.
+
+### Assumptions and limitations
+
+- Accepts whole dollars or one or two fractional digits.
+- Rejects signs, currency symbols, commas and scientific notation.
+- Requires a digit before the decimal point.
+- Surrounding whitespace is permitted.
+- Zero is valid input; purchase-price rules are enforced separately.
+- Inherits the string reader's line-length and EOF behaviour.
+- Failure preserves the caller's previous value.
+
+### Complexity
+
+Time: O(n), including reading or discarding input.
+Extra space: O(1).
+
+### Validation
+
+Automated tests cover valid forms, zero, whitespace, INT64_MAX cents,
+overflow, invalid formats, oversized-line recovery and EOF.
+
+## 11. CLI holding entry
+
+### Objective
+
+Collect a holding and attempt addition without storing partial input.
+
+### Algorithm
+
+1. Reject an unavailable, uncreated or full portfolio before prompting.
+2. Collect ticker, name, category, quantity and prices into a local Holding.
+3. Cancel entry on invalid input and propagate EOF to main.
+4. Call portfolio_add_holding after input collection succeeds.
+5. Display the operation result.
+6. Return control to the menu.
+
+### Responsibilities
+
+- main.c controls the menu and application exit.
+- cli.c handles prompts and result messages.
+- input.c parses reusable input types.
+- portfolio.c validates and modifies portfolio data.
+
+### Assumptions and limitations
+
+- Duplicate checking currently occurs after all fields are entered.
+- Invalid input cancels the current addition.
+- INPUT_OK means interaction completed, not necessarily that addition
+  succeeded; PortfolioResult determines the operation outcome.
+
+### Validation
+
+Manual checks cover successful addition, duplicates, invalid money,
+zero quantity, retry after rejection, zero current price and EOF.

@@ -15,9 +15,16 @@ Reusable integer, decimal and string input readers are implemented
 and tested. Asset, Holding and Portfolio structures are defined,
 with tested initialisation and reset behaviour.
 
-Holding addition is implemented and tested at the function level.
-It validates fields, normalises tickers, trims asset names, rejects
-duplicates and enforces the 100-holding limit.
+The CLI supports creating one named USD portfolio and adding holdings.
+Holding entry validates tickers, names, categories, whole-share
+quantities and prices. Duplicate tickers are rejected.
+
+Monetary input is converted directly from text into integer cents,
+without floating-point conversion. Supported forms include 150,
+150.5 and 150.50, with surrounding whitespace permitted.
+
+Searching, displaying, updating and removing holdings, valuation and
+CSV persistence remain planned. Data lasts only for the running process.
 
 Holding entry is not yet connected to the CLI. Searching, displaying,
 updating and removing holdings, valuation and CSV persistence remain
@@ -111,9 +118,13 @@ To verify the application manually:
 
     make run
 
-Check that invalid input and unsupported choices are rejected.
-Select 1 to create a portfolio, then confirm that another creation
-attempt preserves the existing portfolio. Select 2 to exit.
+Select 1 to create a portfolio, 2 to add a holding and 3 to exit.
+Verify successful addition, duplicate rejection and recovery after
+invalid entry. Ctrl + D at an empty input prompt should exit cleanly.
+
+Five automated test programs cover integer, decimal, string, monetary
+input and portfolio operations. Monetary tests include exact int64_t
+boundaries, invalid formats, oversized-line recovery and EOF.
 
 Ctrl + D at an empty menu or portfolio-name prompt should exit cleanly.
 
