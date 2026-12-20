@@ -278,3 +278,58 @@ const Holding *portfolio_find_holding(
 
     return NULL;
 }
+
+PortfolioResult portfolio_update_holding(
+    Portfolio *portfolio,
+    const char *ticker,
+    int quantity,
+    int64_t average_purchase_price_cents,
+    int64_t current_price_cents
+)
+{
+    // Validate pointes before accessing either objects.
+    if (portfolio == NULL || ticker == NULL)
+    {
+        return PORTFOLIO_INVALID_ARGUMENT;
+    }
+
+    if (!portfolio->is_created)
+    {
+        return PORTFOLIO_NOT_CREATED;
+    }
+
+    char normalised[TICKER_CAPACITY];
+
+    if (!normalise_ticker(ticker, normalised))
+    {
+        return PORTFOLIO_INVALID_TICKER;
+    }
+
+    // Validate all replacement values before modifying stored data.
+    if (quantity <= 0)
+    {
+        return PORTFOLIO_INVALID_QUANTITY;
+    }
+
+    if (average_purchase_price_cents <= 0 || current_price_cents < 0)
+    {
+        return PORTFOLIO_INVALID_PRICE;
+    }
+
+    for (size_t i = 0; i < portfolio->holding_count; i++)
+    {
+        Holding *holding = &portfolio->holdings[i];
+
+        if (strcmp(holding->asset.ticker, normalised) == 0)
+        {
+            // Identify and holding count remain unchanged.
+            holding->quantity = quantity;
+            holding->average_purchase_price_cents = average_purchase_price_cents;
+            holding->current_price_cents = current_price_cents;
+
+            return PORTFOLIO_OK;
+        }
+    }
+
+    return PORTFOLIO_NOT_FOUND;
+}

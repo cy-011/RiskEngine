@@ -376,6 +376,99 @@ static void test_find_holding(void)
     assert(strcmp(portfolio.holdings[1].asset.ticker, "BRK.B") == 0);
 }
 
+static void test_update_holding(void)
+{
+    Portfolio portfolio;
+    portfolio_init(&portfolio);
+
+    /* Reject invalid arguments and an uncreated portfolio. */
+    assert(portfolio_update_holding(NULL, "AAPL", 5, 10000, 12000) ==
+           PORTFOLIO_INVALID_ARGUMENT);
+    assert(portfolio_update_holding(&portfolio, NULL, 5, 10000, 12000) ==
+           PORTFOLIO_INVALID_ARGUMENT);
+    assert(portfolio_update_holding(&portfolio, "AAPL", 5, 10000, 12000) ==
+           PORTFOLIO_NOT_CREATED);
+
+    assert(portfolio_create(&portfolio, "Update Test") == PORTFOLIO_OK);
+
+    /* A created but empty portfolio has no holding to update. */
+    assert(portfolio_update_holding(&portfolio, "AAPL", 5, 10000, 12000) ==
+           PORTFOLIO_NOT_FOUND);
+
+    Holding original = {
+        .asset = {
+            .ticker = "AAPL",
+            .name = "Apple",
+            .category = ASSET_EQUITY
+        },
+        .quantity = 10,
+        .average_purchase_price_cents = 15000,
+        .current_price_cents = 16500
+    };
+
+    assert(portfolio_add_holding(&portfolio, &original) == PORTFOLIO_OK);
+
+    /* Add another holding to verify updates affect only the target. */
+    Holding other = original;
+    strcpy(other.asset.ticker, "MSFT");
+    strcpy(other.asset.name, "Microsoft");
+
+    assert(portfolio_add_holding(&portfolio, &other) == PORTFOLIO_OK);
+
+    /* Reject missing tickers, invalid ticker formats and numeric values. */
+    assert(portfolio_update_holding(&portfolio, "TSLA", 5, 10000, 12000) ==
+           PORTFOLIO_NOT_FOUND);
+    assert(portfolio_update_holding(&portfolio, "AA PL", 5, 10000, 12000) ==
+           PORTFOLIO_INVALID_TICKER);
+    assert(portfolio_update_holding(&portfolio, "AAPL", 0, 10000, 12000) ==
+           PORTFOLIO_INVALID_QUANTITY);
+    assert(portfolio_update_holding(&portfolio, "AAPL", -1, 10000, 12000) ==
+           PORTFOLIO_INVALID_QUANTITY);
+    assert(portfolio_update_holding(&portfolio, "AAPL", 5, 0, 12000) ==
+           PORTFOLIO_INVALID_PRICE);
+    assert(portfolio_update_holding(&portfolio, "AAPL", 5, -1, 12000) ==
+           PORTFOLIO_INVALID_PRICE);
+    assert(portfolio_update_holding(&portfolio, "AAPL", 5, 10000, -1) ==
+           PORTFOLIO_INVALID_PRICE);
+
+    /* Rejected updates must preserve the original holding. */
+    const Holding *stored = portfolio_find_holding(&portfolio, "AAPL");
+
+    assert(stored != NULL);
+    assert(stored->quantity == original.quantity);
+    assert(stored->average_purchase_price_cents ==
+           original.average_purchase_price_cents);
+    assert(stored->current_price_cents == original.current_price_cents);
+
+    /* Match mixed-case tickers and allow a zero current price. */
+    assert(portfolio_update_holding(&portfolio, "aApL", 20, 15505, 0) ==
+           PORTFOLIO_OK);
+
+    assert(stored->quantity == 20);
+    assert(stored->average_purchase_price_cents == 15505);
+    assert(stored->current_price_cents == 0);
+
+    /* Updating numeric fields must preserve asset identity and count. */
+    assert(strcmp(stored->asset.ticker, "AAPL") == 0);
+    assert(strcmp(stored->asset.name, "Apple") == 0);
+    assert(stored->asset.category == ASSET_EQUITY);
+    assert(portfolio.holding_count == 2);
+    assert(portfolio.is_created);
+    assert(strcmp(portfolio.name, "Update Test") == 0);
+    assert(portfolio.base_currency == CURRENCY_USD);
+
+    /* The second holding must remain unchanged. */
+    const Holding *untouched = portfolio_find_holding(&portfolio, "MSFT");
+
+    assert(untouched != NULL);
+    assert(strcmp(untouched->asset.name, "Microsoft") == 0);
+    assert(untouched->asset.category == other.asset.category);
+    assert(untouched->quantity == other.quantity);
+    assert(untouched->average_purchase_price_cents ==
+           other.average_purchase_price_cents);
+    assert(untouched->current_price_cents == other.current_price_cents);
+}
+
 int main(void) {
     Portfolio portfolio;
 
@@ -403,6 +496,7 @@ int main(void) {
     test_invalid_holding();
     test_holding_capacity();
     test_find_holding();
+    test_update_holding();
 
     printf("Portfolio tests passed.\n");
 

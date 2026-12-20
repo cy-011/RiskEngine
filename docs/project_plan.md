@@ -82,28 +82,62 @@ Scope:
 
 ### Milestone 4 — Portfolio and holding management
 
-- [x] Create a named portfolio.
+#### Portfolio creation
+
+- [x] Create a named portfolio through the CLI.
 - [x] Validate and trim portfolio names.
 - [x] Prevent replacement of an existing portfolio.
-- [x] Connect portfolio creation to the CLI.
-- [x] Test creation, invalid names and duplicate creation.
-- [x] Add holdings.
-- [x] Search holdings by ticker.
-- [x] Display holdings.
-- [ ] Update holdings.
-- [ ] Remove holdings.
-- [x] Reject duplicate holdings.
-- [x] Validate ticker symbols, quantities and prices.
-- [x] Reject additions before portfolio creation and at full capacity.
-- [ ] Handle empty portfolios when updating and removing holdings.
-- [ ] Test holding management.
-- [x] Test lookup, case normalisation, missing tickers and invalid arguments.
-- [x] Handle uncreated and empty portfolios during search and display.
-- [x] Test holding addition, invalid fields, duplicates and capacity.
-- [x] Connect holding addition to the CLI.
+
+#### Holding addition and validation
+
+- [x] Add holdings through the CLI.
+- [x] Validate and normalise ticker symbols.
+- [x] Validate and trim asset names.
+- [x] Validate asset categories, quantities and prices.
 - [x] Parse monetary input directly into integer cents.
-- [x] Test monetary format validation and overflow boundaries.
-- [x] Verify CLI addition, duplicate rejection, invalid input and EOF.
+- [x] Reject duplicate tickers regardless of letter case.
+- [x] Reject additions before portfolio creation or at full capacity.
+- [x] Preserve existing data when an addition fails.
+
+#### Search and display
+
+- [x] Search holdings by ticker regardless of letter case.
+- [x] Display holding details with two-decimal USD prices.
+- [x] Handle missing tickers and invalid search input.
+- [x] Handle uncreated and empty portfolios.
+
+#### Holding updates
+
+- [x] Update quantity, average purchase price and current price.
+- [x] Preserve asset identity, other holdings and portfolio metadata.
+- [x] Reject invalid updates without changing stored data.
+- [x] Connect updates to the CLI.
+- [x] Handle uncreated portfolios, empty portfolios and missing tickers.
+
+#### Holding removal
+
+- [ ] Remove a holding by ticker.
+- [ ] Preserve remaining holdings and maintain the active count.
+- [ ] Connect removal to the CLI.
+- [ ] Handle uncreated portfolios, empty portfolios and missing tickers.
+
+#### Automated testing
+
+- [x] Test portfolio creation and invalid names.
+- [x] Test holding addition, validation, duplicates and capacity.
+- [x] Test monetary formats, overflow boundaries and input recovery.
+- [x] Test lookup, case normalisation and invalid arguments.
+- [x] Test updates and preservation of existing data.
+- [ ] Test removal and preservation of remaining holdings.
+- [ ] Complete holding-management regression testing.
+
+#### CLI verification and milestone review
+
+- [x] Verify portfolio creation and holding addition.
+- [x] Verify search, display and price formatting.
+- [x] Verify updates and recovery after rejected input.
+- [x] Verify EOF handling in implemented input flows.
+- [ ] Verify holding removal.
 - [ ] Complete Milestone 4 review.
 
 - [ ] Milestone 5 - Portfolio valuation

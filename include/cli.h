@@ -18,4 +18,8 @@ void cli_display_holdings(const Portfolio *portfolio);
 // Prompt for a ticker and display its matching holding, if found.
 InputResult cli_find_holding(const Portfolio *portfolio);
 
+// Find a holding and collect replacement quantity and prices.
+// Propagate EOF without applying a partial update.
+InputResult cli_update_holding(Portfolio *portfolio);
+
 #endif

@@ -19,12 +19,14 @@ The first release, v0.1.0, has not yet been published.
 - Handle uncreated and empty portfolios.
 - Validate integer, decimal, string and monetary input.
 - Handle invalid input, numeric overflow, oversized lines and EOF.
+- Update a holding's quantity, average purchase price and current price.
+- Preserve existing data when an update is rejected.
 
 Portfolio data is held in memory and is lost when the application exits.
 
 ### Remaining Phase 1 features
 
-- Update and remove holdings.
+- Remove holdings.
 - Calculate market value, cost basis and allocation.
 - Calculate unrealised profit and loss.
 - Save and load portfolio data using CSV.
@@ -84,7 +86,8 @@ The current menu provides:
 2. Add Holding
 3. Display Holdings
 4. Find Holding
-5. Exit
+5. Update Holding
+6. Exit
 ```
 
 Create a portfolio before adding holdings.
@@ -100,6 +103,14 @@ Holding entry requests:
 
 Select Display Holdings to inspect all stored holdings, or Find Holding
 to search for one ticker.
+
+Select Update Holding to find an existing ticker and replace its
+quantity, average purchase price and current price. Asset identity
+remains unchanged.
+
+Updates are manual corrections to the portfolio snapshot, not trade
+transactions. They do not calculate realised profit or automatically
+recompute average purchase prices.
 
 ### Example holding
 
@@ -202,6 +213,9 @@ Verify these behaviours with make run:
 - Display formats prices with exactly two decimal places.
 - Search handles matching, missing and invalid tickers.
 - EOF during an input prompt exits cleanly.
+- Updates change only the selected holding's quantity and prices.
+- Invalid updates preserve existing values.
+- Updating an uncreated or empty portfolio reports its state.
 
 CLI interaction and output formatting have been checked manually.
 Automated CLI integration tests remain planned.
@@ -239,7 +253,7 @@ Automated CLI integration tests remain planned.
 - Holdings use whole-share quantities and prices in whole cents.
 - Data is not persisted between runs.
 - Prices are entered manually.
-- Holding updates, removal and financial calculations remain planned.
+- Holding removal and financial calculations remain planned.
 - Fixed-size arrays limit the portfolio to 100 holdings.
 - Input readers use fixed-size buffers.
 - The application is an educational project and does not provide

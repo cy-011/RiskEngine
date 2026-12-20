@@ -33,7 +33,8 @@ typedef enum {
     PORTFOLIO_INVALID_CATEGORY,
     PORTFOLIO_INVALID_QUANTITY,
     PORTFOLIO_INVALID_PRICE,
-    PORTFOLIO_DUPLICATE_TICKER
+    PORTFOLIO_DUPLICATE_TICKER,
+    PORTFOLIO_NOT_FOUND
 } PortfolioResult;
 
 // Reset a valid portfolio object to its initial, uncreated state.
@@ -54,6 +55,16 @@ PortfolioResult portfolio_add_holding(
 const Holding *portfolio_find_holding(
     const Portfolio *portfolio,
     const char *ticker
+);
+
+// Update a holding's quantity an per-share prices.
+// Preserve the portfolio if validation fails.
+PortfolioResult portfolio_update_holding(
+    Portfolio *portfolio,
+    const char *ticker,
+    int quantity,
+    int64_t average_purchase_price_cents,
+    int64_t current_price_cents
 );
 
 #endif

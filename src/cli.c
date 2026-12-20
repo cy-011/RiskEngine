@@ -320,3 +320,127 @@ InputResult cli_find_holding(const Portfolio *portfolio)
 
     return INPUT_OK;
 }
+
+InputResult cli_update_holding(Portfolio *portfolio)
+{
+    if (portfolio == NULL)
+    {
+        printf("Portfolio is unavailable.\n");
+        return INPUT_INVALID;
+    }
+
+    if (!portfolio->is_created)
+    {
+        printf("Create a portfolio first.\n");
+        return INPUT_OK;
+    }
+
+    if (portfolio->holding_count == 0)
+    {
+        printf("No holdings in this portfolio.\n");
+        return INPUT_OK;
+    }
+
+    char ticker[TICKER_CAPACITY];
+    InputResult result =
+        read_string("Tickler to update: ", ticker, sizeof(ticker));
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid ticker input.\n");
+        return INPUT_INVALID;
+    }
+
+    const Holding *holding = portfolio_find_holding(portfolio, ticker);
+
+    if (holding == NULL)
+    {
+        printf("No matching holding found or ticker format is invalid.\n");
+        return INPUT_OK;
+    }
+
+    // Show existing values before collecting their replacement.
+    display_holding(holding);
+    printf("\nEnter replacement values for this holding.\n");
+
+    int quantity;
+    int64_t purchase_price;
+    int64_t current_price;
+
+    result = read_int("New whole-share quantity: ", &quantity); // Read Quantity
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid quantity input. Holding was not updated.\n");
+        return INPUT_INVALID;
+    }
+
+    result = read_money(
+        "New average purchase price per share (USD): ", &purchase_price); // Read Average Price
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid price input. Holding was not updated.\n");
+        return INPUT_INVALID;
+    }
+
+    result = read_money(
+        "New current price per share (USD): ", &current_price); // Read Current Price
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid price input. Holding was not updated.\n");
+        return INPUT_INVALID;
+    }
+
+    // Apply changes after every field have been collected.
+    PortfolioResult updated = portfolio_update_holding(
+        portfolio,
+        ticker,
+        quantity,
+        purchase_price,
+        current_price
+    );
+
+    switch (updated)
+    {
+        case PORTFOLIO_OK:
+            printf("Holding updated successfully.\n");
+            break;
+
+        case PORTFOLIO_INVALID_QUANTITY:
+            printf("Quantity must be greater than zero.\n");
+            break;
+
+        case PORTFOLIO_INVALID_PRICE:
+            printf("Purchase price must be greater than zero.; "
+                   "Current price cannot be negative.\n");
+            break;
+
+        default:
+            printf("Holding could not be updated.\n");
+            break;
+    }
+
+    return INPUT_OK;
+}

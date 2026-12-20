@@ -106,7 +106,7 @@ Repeat the menu until the user selects Exit or input ends.
 ### Algorithm
 
 1. Initialise the portfolio before entering the menu loop.
-2. Display the five menu options.
+2. Display the six menu options.
 3. Read the menu choice using read_int.
 4. Exit cleanly if menu input ends.
 5. Display an error and repeat if menu input is invalid.
@@ -114,10 +114,11 @@ Repeat the menu until the user selects Exit or input ends.
 7. Choice 2 calls cli_add_holding.
 8. Choice 3 calls cli_display_holdings.
 9. Choice 4 calls cli_find_holding.
-10. Choice 5 exits.
-11. Unsupported choices display an error.
-12. If a CLI action returns INPUT_END, exit cleanly.
-13. Otherwise, display the menu again.
+10. Choice 5 calls cli_update_holding.
+11. Choice 6 exits.
+12. Unsupported choices display an error.
+13. If a CLI action returns INPUT_END, exit cleanly.
+14. Otherwise, display the menu again.
 
 ## 4. Decimal input validation
   
