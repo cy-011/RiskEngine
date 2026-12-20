@@ -21,12 +21,13 @@ The first release, v0.1.0, has not yet been published.
 - Handle invalid input, numeric overflow, oversized lines and EOF.
 - Update a holding's quantity, average purchase price and current price.
 - Preserve existing data when an update is rejected.
+- Remove a holding after explicit confirmation.
+- Preserve the order and data of remaining holdings.
 
 Portfolio data is held in memory and is lost when the application exits.
 
 ### Remaining Phase 1 features
 
-- Remove holdings.
 - Calculate market value, cost basis and allocation.
 - Calculate unrealised profit and loss.
 - Save and load portfolio data using CSV.
@@ -87,7 +88,8 @@ The current menu provides:
 3. Display Holdings
 4. Find Holding
 5. Update Holding
-6. Exit
+6. Remove Holding
+7. Exit
 ```
 
 Create a portfolio before adding holdings.
@@ -111,6 +113,13 @@ remains unchanged.
 Updates are manual corrections to the portfolio snapshot, not trade
 transactions. They do not calculate realised profit or automatically
 recompute average purchase prices.
+
+Select Remove Holding to find and display a holding before confirming
+removal. Enter 1 to confirm; other integers cancel. Invalid confirmation
+or EOF does not remove the holding.
+
+Removal deletes the holding from the portfolio snapshot. It does not
+represent a sale or calculate realised profit.
 
 ### Example holding
 
@@ -216,6 +225,9 @@ Verify these behaviours with make run:
 - Updates change only the selected holding's quantity and prices.
 - Invalid updates preserve existing values.
 - Updating an uncreated or empty portfolio reports its state.
+- Removal requires confirmation and preserves remaining holdings.
+- Cancelled or invalid confirmation leaves the portfolio unchanged.
+- Removing the final holding leaves a usable, empty portfolio.
 
 CLI interaction and output formatting have been checked manually.
 Automated CLI integration tests remain planned.
@@ -253,7 +265,7 @@ Automated CLI integration tests remain planned.
 - Holdings use whole-share quantities and prices in whole cents.
 - Data is not persisted between runs.
 - Prices are entered manually.
-- Holding removal and financial calculations remain planned.
+- Portfolio valuation, allocation and profit/loss calculations remain planned.
 - Fixed-size arrays limit the portfolio to 100 holdings.
 - Input readers use fixed-size buffers.
 - The application is an educational project and does not provide

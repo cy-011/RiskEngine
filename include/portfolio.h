@@ -67,4 +67,11 @@ PortfolioResult portfolio_update_holding(
     int64_t current_price_cents
 );
 
+// Remove a holding by tickerand preserve the order of remaining holdings.
+// Leave the portfolio unchanged if removal fails.
+PortfolioResult portfolio_remove_holding(
+    Portfolio *portfolio,
+    const char *ticker
+);
+
 #endif

@@ -469,6 +469,129 @@ static void test_update_holding(void)
     assert(untouched->current_price_cents == other.current_price_cents);
 }
 
+static void test_remove_holding(void)
+{
+    Portfolio portfolio;
+    portfolio_init(&portfolio);
+
+    /* Reject invalid arguments and an uncreated portfolio. */
+    assert(portfolio_remove_holding(NULL, "AAPL") ==
+           PORTFOLIO_INVALID_ARGUMENT);
+    assert(portfolio_remove_holding(&portfolio, NULL) ==
+           PORTFOLIO_INVALID_ARGUMENT);
+    assert(portfolio_remove_holding(&portfolio, "AAPL") ==
+           PORTFOLIO_NOT_CREATED);
+
+    assert(portfolio_create(&portfolio, "Removal Test") ==
+           PORTFOLIO_OK);
+
+    /* An empty portfolio has nothing to remove. */
+    assert(portfolio_remove_holding(&portfolio, "AAPL") ==
+           PORTFOLIO_NOT_FOUND);
+
+    const char *tickers[] = {"AAPL", "TSLA", "MSFT", "NVDA"};
+
+    for (size_t i = 0; i < 4; i++)
+    {
+        Holding holding = {
+            .asset = {
+                .name = "Test Asset",
+                .category = ASSET_EQUITY
+            },
+            .quantity = (int)i + 1,
+            .average_purchase_price_cents = 10000 + (int64_t)i,
+            .current_price_cents = 12000 + (int64_t)i
+        };
+
+        strcpy(holding.asset.ticker, tickers[i]);
+
+        assert(portfolio_add_holding(&portfolio, &holding) ==
+               PORTFOLIO_OK);
+    }
+
+    /* Failed removals must preserve the active count and order. */
+    assert(portfolio_remove_holding(&portfolio, "UNKNOWN") ==
+           PORTFOLIO_NOT_FOUND);
+    assert(portfolio_remove_holding(&portfolio, "AA PL") ==
+           PORTFOLIO_INVALID_TICKER);
+    assert(portfolio.holding_count == 4);
+
+    for (size_t i = 0; i < 4; i++)
+    {
+        assert(strcmp(portfolio.holdings[i].asset.ticker,
+                      tickers[i]) == 0);
+        assert(portfolio.holdings[i].quantity == (int)i + 1);
+    }
+
+    /* Remove a middle holding using a mixed-case ticker. */
+    assert(portfolio_remove_holding(&portfolio, "tSlA") ==
+           PORTFOLIO_OK);
+    assert(portfolio.holding_count == 3);
+    assert(portfolio_find_holding(&portfolio, "TSLA") == NULL);
+
+    /* Later holdings must shift left with their data intact. */
+    assert(strcmp(portfolio.holdings[0].asset.ticker, "AAPL") == 0);
+    assert(strcmp(portfolio.holdings[1].asset.ticker, "MSFT") == 0);
+    assert(strcmp(portfolio.holdings[2].asset.ticker, "NVDA") == 0);
+
+    assert(portfolio.holdings[1].quantity == 3);
+    assert(portfolio.holdings[1].average_purchase_price_cents == 10002);
+    assert(portfolio.holdings[1].current_price_cents == 12002);
+    assert(portfolio.holdings[2].quantity == 4);
+    assert(portfolio.holdings[2].average_purchase_price_cents == 10003);
+    assert(portfolio.holdings[2].current_price_cents == 12003);
+
+    /* The vacated final slot must be cleared. */
+    assert(portfolio.holdings[3].asset.ticker[0] == '\0');
+    assert(portfolio.holdings[3].quantity == 0);
+    assert(portfolio.holdings[3].average_purchase_price_cents == 0);
+    assert(portfolio.holdings[3].current_price_cents == 0);
+
+    /* Remove the first holding. */
+    assert(portfolio_remove_holding(&portfolio, "AAPL") ==
+           PORTFOLIO_OK);
+    assert(portfolio.holding_count == 2);
+    assert(strcmp(portfolio.holdings[0].asset.ticker, "MSFT") == 0);
+    assert(strcmp(portfolio.holdings[1].asset.ticker, "NVDA") == 0);
+
+    /* Remove the last holding. */
+    assert(portfolio_remove_holding(&portfolio, "NVDA") ==
+           PORTFOLIO_OK);
+    assert(portfolio.holding_count == 1);
+    assert(strcmp(portfolio.holdings[0].asset.ticker, "MSFT") == 0);
+
+    /* Removing the only remaining holding leaves a created portfolio. */
+    assert(portfolio_remove_holding(&portfolio, "MSFT") ==
+           PORTFOLIO_OK);
+    assert(portfolio.holding_count == 0);
+    assert(portfolio.is_created);
+    assert(strcmp(portfolio.name, "Removal Test") == 0);
+    assert(portfolio.base_currency == CURRENCY_USD);
+    assert(portfolio.holdings[0].asset.ticker[0] == '\0');
+
+    /* Repeated removal must not underflow the count. */
+    assert(portfolio_remove_holding(&portfolio, "MSFT") ==
+           PORTFOLIO_NOT_FOUND);
+    assert(portfolio.holding_count == 0);
+
+    /* An emptied portfolio must remain usable. */
+    Holding replacement = {
+        .asset = {
+            .ticker = "AAPL",
+            .name = "Apple",
+            .category = ASSET_EQUITY
+        },
+        .quantity = 1,
+        .average_purchase_price_cents = 100,
+        .current_price_cents = 200
+    };
+
+    assert(portfolio_add_holding(&portfolio, &replacement) ==
+           PORTFOLIO_OK);
+    assert(portfolio.holding_count == 1);
+    assert(portfolio_find_holding(&portfolio, "AAPL") != NULL);
+}
+
 int main(void) {
     Portfolio portfolio;
 
@@ -497,6 +620,7 @@ int main(void) {
     test_holding_capacity();
     test_find_holding();
     test_update_holding();
+    test_remove_holding();
 
     printf("Portfolio tests passed.\n");
 

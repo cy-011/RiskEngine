@@ -116,10 +116,10 @@ Scope:
 
 #### Holding removal
 
-- [ ] Remove a holding by ticker.
-- [ ] Preserve remaining holdings and maintain the active count.
-- [ ] Connect removal to the CLI.
-- [ ] Handle uncreated portfolios, empty portfolios and missing tickers.
+- [x] Remove a holding by ticker.
+- [x] Preserve remaining holdings and maintain the active count.
+- [x] Connect removal to the CLI.
+- [x] Handle uncreated portfolios, empty portfolios and missing tickers.
 
 #### Automated testing
 
@@ -128,8 +128,8 @@ Scope:
 - [x] Test monetary formats, overflow boundaries and input recovery.
 - [x] Test lookup, case normalisation and invalid arguments.
 - [x] Test updates and preservation of existing data.
-- [ ] Test removal and preservation of remaining holdings.
-- [ ] Complete holding-management regression testing.
+- [x] Test removal and preservation of remaining holdings.
+- [x] Complete holding-management regression testing.
 
 #### CLI verification and milestone review
 
@@ -137,8 +137,10 @@ Scope:
 - [x] Verify search, display and price formatting.
 - [x] Verify updates and recovery after rejected input.
 - [x] Verify EOF handling in implemented input flows.
-- [ ] Verify holding removal.
-- [ ] Complete Milestone 4 review.
+- [x] Verify holding removal.
+- [x] Complete Milestone 4 review.
+
+### Remaining of Phase 1
 
 - [ ] Milestone 5 - Portfolio valuation
 - [ ] Milestone 6 - Portfolio display and reporting

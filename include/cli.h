@@ -19,7 +19,9 @@ void cli_display_holdings(const Portfolio *portfolio);
 InputResult cli_find_holding(const Portfolio *portfolio);
 
 // Find a holding and collect replacement quantity and prices.
-// Propagate EOF without applying a partial update.
 InputResult cli_update_holding(Portfolio *portfolio);
+
+// Find a holding and request confirmation before removal
+InputResult cli_remove_holding(Portfolio *portfolio);
 
 #endif

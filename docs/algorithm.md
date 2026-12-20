@@ -106,7 +106,7 @@ Repeat the menu until the user selects Exit or input ends.
 ### Algorithm
 
 1. Initialise the portfolio before entering the menu loop.
-2. Display the six menu options.
+2. Display the seven menu options.
 3. Read the menu choice using read_int.
 4. Exit cleanly if menu input ends.
 5. Display an error and repeat if menu input is invalid.
@@ -115,10 +115,11 @@ Repeat the menu until the user selects Exit or input ends.
 8. Choice 3 calls cli_display_holdings.
 9. Choice 4 calls cli_find_holding.
 10. Choice 5 calls cli_update_holding.
-11. Choice 6 exits.
-12. Unsupported choices display an error.
-13. If a CLI action returns INPUT_END, exit cleanly.
-14. Otherwise, display the menu again.
+11. Choice 6 calls cli_remove_holding.
+12. Choice 7 exits.
+13. Unsupported choices display an error.
+14. If a CLI action returns INPUT_END, exit cleanly.
+15. Otherwise, display the menu again.
 
 ## 4. Decimal input validation
   
@@ -559,3 +560,123 @@ Extra space: O(1).
 Manual checks cover uncreated and empty portfolios, populated display,
 two-decimal price formatting, mixed-case lookup, invalid and missing
 tickers, empty input and EOF.
+
+## 14. Holding updates
+
+### Objective
+
+Replace a holding's quantity and per-share prices without changing
+its asset identity or partially applying an invalid update.
+
+### Input
+
+An initialised portfolio, a ticker, a replacement quantity,
+average purchase price in cents and current price in cents.
+
+### Output
+
+PORTFOLIO_OK or a specific validation or lookup failure status.
+
+### Algorithm
+
+1. Reject null arguments.
+2. Reject an uncreated portfolio.
+3. Validate and normalise the ticker.
+4. Require a positive quantity and average purchase price.
+5. Require a non-negative current price.
+6. Search active holdings for the normalised ticker.
+7. If found, replace all three numeric fields and return PORTFOLIO_OK.
+8. Otherwise, return PORTFOLIO_NOT_FOUND.
+
+### CLI workflow
+
+1. Check that a portfolio exists and contains holdings.
+2. Read the ticker and locate the holding.
+3. Display its existing values.
+4. Collect replacement values into local variables.
+5. Cancel on invalid input or propagate EOF without modifying data.
+6. Call portfolio_update_holding and display the result.
+
+### Assumptions and limitations
+
+- Updates are manual snapshot corrections, not transactions.
+- Ticker, name, category and holding count remain unchanged.
+- Other holdings and portfolio metadata remain unchanged.
+- Numeric validation occurs before lookup in the update function.
+- Failure leaves stored data unchanged.
+- Zero quantity is rejected; removal is a separate operation.
+
+### Complexity
+
+Time: O(h), where h is the active holding count.
+Extra space: O(1).
+
+### Validation
+
+Automated tests cover invalid arguments, uncreated and empty portfolios,
+missing and invalid tickers, invalid numeric values, mixed-case matching,
+successful updates and preservation of existing data.
+
+Manual CLI checks cover successful updates, rejected updates, unchanged
+values after failure, missing holdings and EOF at the quantity prompt.
+
+## 15. Holding removal
+
+### Objective
+
+Remove a holding while preserving the order and data of remaining
+holdings.
+
+### Input
+
+An initialised portfolio and a ticker string.
+
+### Output
+
+PORTFOLIO_OK or a validation or lookup failure status.
+
+### Algorithm
+
+1. Reject null arguments.
+2. Reject an uncreated portfolio.
+3. Validate and normalise the ticker.
+4. Search active holdings for a match.
+5. If found, shift subsequent holdings one position left.
+6. Decrease holding_count.
+7. Clear the newly unused final slot.
+8. Return PORTFOLIO_OK.
+9. Return PORTFOLIO_NOT_FOUND if no match exists.
+
+### CLI workflow
+
+1. Check that the portfolio exists and contains holdings.
+2. Read the ticker and locate the holding.
+3. Display the holding.
+4. Request integer confirmation.
+5. Propagate EOF or reject invalid input without removal.
+6. Cancel unless confirmation equals 1.
+7. Call portfolio_remove_holding and display the result.
+
+### Assumptions and limitations
+
+- Removal changes the portfolio snapshot; it is not a sale.
+- No realised profit is calculated.
+- Failure leaves the portfolio unchanged.
+- Removing the final holding preserves the created portfolio.
+- Compaction may change which holding occupies an array slot.
+- Callers must look up holdings again after removal rather than rely
+  on previously returned pointers identifying the same holding.
+
+### Complexity
+
+Time: O(h), covering search and shifting.
+Extra space: O(1).
+
+### Validation
+
+Automated tests cover invalid arguments, uncreated and empty portfolios,
+missing and invalid tickers, mixed-case matching, middle, first, last
+and only-holding removal, cleared storage and reuse after removal.
+
+Manual checks cover confirmation, cancellation, invalid confirmation,
+missing tickers, empty state, re-adding a holding and EOF.

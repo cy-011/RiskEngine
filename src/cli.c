@@ -444,3 +444,82 @@ InputResult cli_update_holding(Portfolio *portfolio)
 
     return INPUT_OK;
 }
+
+InputResult cli_remove_holding(Portfolio *portfolio)
+{
+    if (portfolio == NULL)
+    {
+        printf("Portfolio is unavailable.\n");
+        return INPUT_INVALID;
+    }
+
+    // Avoid prompting when removal is unavailable.
+    if (!portfolio->is_created)
+    {
+        printf("Create a portfolio first.\n");
+        return INPUT_OK;
+    }
+
+    if (portfolio->holding_count == 0)
+    {
+        printf("No holdings in this portfolio.\n");
+        return INPUT_OK;
+    }
+
+    char ticker[TICKER_CAPACITY];
+    InputResult result =
+        read_string("TIcker to remove: ", ticker, sizeof(ticker));
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid ticker input.\n");
+        return INPUT_INVALID;
+    }
+
+    const Holding *holding = portfolio_find_holding(portfolio, ticker);
+
+    if (holding == NULL)
+    {
+        printf("No matching holding found or ticker format is invalid.\n");
+        return INPUT_OK;
+    }
+
+    display_holding(holding);
+
+    int confirmation;
+    result = read_int(
+        "Remove this holding? Enter 1 to confirm or 0 to cancel: ",
+        &confirmation
+    );
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid confirmation. Holding was not removed.\n");
+        return INPUT_INVALID;
+    }
+
+    if (confirmation != 1)
+    {
+        printf("Removal cancelled.\n");
+        return INPUT_OK;
+    }
+
+    PortfolioResult removed = portfolio_remove_holding(portfolio, ticker);
+
+    // Do not use earlier holding pointer after array compaction.
+    printf("%s\n", removed == PORTFOLIO_OK
+                        ? "Holding remvoed successfully."
+                        : "Holding could not be removed.");
+
+    return INPUT_OK;
+}

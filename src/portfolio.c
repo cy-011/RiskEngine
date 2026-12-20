@@ -333,3 +333,49 @@ PortfolioResult portfolio_update_holding(
 
     return PORTFOLIO_NOT_FOUND;
 }
+
+PortfolioResult portfolio_remove_holding(
+    Portfolio *portfolio,
+    const char *ticker
+)
+{
+    if (portfolio == NULL || ticker == NULL)
+    {
+        return PORTFOLIO_INVALID_ARGUMENT;
+    }
+
+    if (!portfolio->is_created)
+    {
+        return PORTFOLIO_NOT_CREATED;
+    }
+
+    // Match the same ticker format and case rules as other operations.
+    char normalised[TICKER_CAPACITY];
+
+    if (!normalise_ticker(ticker, normalised))
+    {
+        return PORTFOLIO_INVALID_TICKER;
+    }
+
+    for (size_t i = 0; i < portfolio->holding_count; i++)
+    {
+        if (strcmp(portfolio->holdings[i].asset.ticker, normalised) == 0)
+        {
+            // Shift later holdings left, preserving their order.
+            for (size_t j = i; j + 1 < portfolio->holding_count; j++)
+            {
+                portfolio->holdings[j] = portfolio->holdings[j + 1];
+            }
+
+            // A match guarantees the count is at least one.
+            portfolio->holding_count--;
+
+            // Clear the slot that is no longer part of the portfolio.
+            portfolio->holdings[portfolio->holding_count] = (Holding){0};
+
+            return PORTFOLIO_OK;
+        }
+    }
+
+    return PORTFOLIO_NOT_FOUND;
+}

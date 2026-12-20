@@ -640,3 +640,152 @@ Valuation, allocation and profit/loss calculations remain future work.
 
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 4 remains in progress.
+
+## Session 10 — Updating holdings
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 4 — Portfolio and holding management
+
+### Objectives and changes
+
+- Added PORTFOLIO_NOT_FOUND and portfolio_update_holding.
+- Validated replacement quantities and prices before changing data.
+- Preserved asset identity, other holdings and portfolio metadata.
+- Added the CLI update flow with existing-value display.
+- Kept replacement values local until entry completed.
+- Changed Exit to menu option 6.
+- Added automated update tests.
+- Organised the Milestone 4 checklist.
+- Documented updates in README and algorithm sections 3 and 14.
+
+### Files created or modified
+
+- include/portfolio.h
+- src/portfolio.c
+- include/cli.h
+- src/cli.c
+- src/main.c
+- tests/test_portfolio.c
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All five automated test programs passed.
+
+Update tests covered invalid arguments, uncreated and empty portfolios,
+missing and invalid tickers, invalid quantities and prices,
+mixed-case matching, successful updates and unchanged data on failure.
+
+Manual CLI checks covered successful updates, zero current price,
+missing holdings, rejected quantity and monetary input, preservation
+of previous values and EOF at the quantity prompt.
+
+### Concepts learned
+
+- Mutable and const structure pointers
+- Validation before modifying stored data
+- Collecting replacement values before applying an update
+- Linear time and constant extra-space complexity
+
+### Financial concepts
+
+Updates are manual corrections to the portfolio snapshot.
+They are not buy/sell transactions and do not calculate realised
+profit or automatically recompute average purchase prices.
+
+### Session outcome
+
+Holding updates were implemented, tested, committed and pushed.
+Milestone 4 remained in progress.
+
+### Documentation recovery
+
+This entry and algorithm section 14 were restored during Session 11
+after their absence was identified.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+
+## Session 11 — Removing holdings
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 4 — Portfolio and holding management
+
+### Objectives and changes
+
+- Implemented case-insensitive holding removal.
+- Compacted the holdings array while preserving remaining order.
+- Decreased the active count and cleared the unused final slot.
+- Added CLI removal with explicit confirmation.
+- Changed Exit to menu option 7.
+- Added automated removal tests.
+- Updated README, project progress and algorithm sections 3 and 15.
+- Restored missing algorithm section 14 for holding updates.
+
+### Files created or modified
+
+- include/portfolio.h
+- src/portfolio.c
+- include/cli.h
+- src/cli.c
+- src/main.c
+- tests/test_portfolio.c
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All five automated test programs passed.
+
+Removal tests covered invalid arguments, uncreated and empty portfolios,
+missing and invalid tickers, mixed-case matching, first, middle, last
+and only-holding removal, cleared storage and reuse after removal.
+
+Manual checks covered confirmation, cancellation, invalid confirmation,
+remaining holdings, missing tickers, empty portfolios, re-adding a
+holding and EOF at confirmation.
+
+### Issues resolved
+
+Corrected display_holdings to display_holding in the removal flow.
+
+### Concepts learned
+
+- Array compaction and structure assignment
+- Clearing unused storage
+- Maintaining active-count invariants
+- Pointer identity after rearranging array elements
+- Conditional output using the ternary operator
+
+### Financial concepts
+
+Removal deletes a holding from the portfolio snapshot.
+It does not represent a sale or calculate realised profit.
+
+### Milestone review
+
+Portfolio creation, holding addition, search, display, updates and
+removal are implemented.
+
+All five automated test programs and manual CLI checks passed.
+Milestone 4 — Portfolio and holding management completed.
+
+Automated CLI integration tests remain planned for the testing milestone.
+
+### Next steps
+
+Begin Milestone 5 — Portfolio valuation.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
