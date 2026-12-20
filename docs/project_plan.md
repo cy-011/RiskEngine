@@ -140,9 +140,36 @@ Scope:
 - [x] Verify holding removal.
 - [x] Complete Milestone 4 review.
 
+### Milestone 5 — Portfolio valuation
+
+#### Holding calculations
+
+- [x] Calculate holding market value.
+- [x] Calculate holding cost basis.
+- [x] Calculate holding unrealised profit and loss.
+- [x] Reject invalid numeric inputs.
+- [x] Detect multiplication overflow before calculation.
+- [x] Preserve output values when calculation fails.
+
+#### Portfolio calculations
+
+- [ ] Calculate total market value and cost basis.
+- [ ] Calculate total unrealised profit and loss.
+- [ ] Detect overflow when accumulating totals.
+- [ ] Calculate unrealised percentage returns.
+- [ ] Calculate holding weights and allocation percentages.
+- [ ] Handle empty portfolios and division by zero.
+
+#### Testing and integration
+
+- [x] Test holding gains, losses, unchanged prices and zero value.
+- [x] Test invalid arguments, numeric inputs and overflow boundaries.
+- [ ] Test portfolio totals, returns and allocation.
+- [ ] Connect valuation results to the CLI.
+- [ ] Complete Milestone 5 review.
+
 ### Remaining of Phase 1
 
-- [ ] Milestone 5 - Portfolio valuation
 - [ ] Milestone 6 - Portfolio display and reporting
 - [ ] Milestone 7 - CSV persistence
 - [ ] Milestone 8 - Testing

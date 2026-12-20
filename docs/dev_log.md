@@ -789,3 +789,75 @@ Begin Milestone 5 — Portfolio valuation.
 ### Release status
 
 Unreleased. Phase 1 targets v0.1.0.
+
+## Session 12 — Holding valuation
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 5 — Portfolio valuation
+
+### Objectives and changes
+
+- Created a separate valuation module.
+- Added HoldingValuation and explicit calculation result statuses.
+- Calculated holding market value, cost basis and unrealised P&L.
+- Validated numeric inputs before calculation.
+- Checked multiplication bounds before performing arithmetic.
+- Preserved output values on failure.
+- Added valuation tests and connected them to the Makefile.
+- Updated README, the Milestone 5 checklist and algorithm section 16.
+
+### Files created or modified
+
+- include/valuation.h
+- src/valuation.c
+- tests/test_valuation.c
+- Makefile
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All six automated test programs passed.
+
+Valuation tests covered profitable, loss-making, unchanged-price
+and zero-value holdings, invalid arguments and numeric inputs,
+INT64_MAX values, multiplication boundaries, overflow and output
+preservation on failure.
+
+### Issues resolved
+
+Saved the valuation test source so the compiler could find its
+declarations and main function.
+
+### Concepts learned
+
+- Separating financial calculations from storage and CLI interaction
+- Grouping calculation results in a structure
+- Integer-cent arithmetic
+- Checking overflow before multiplication
+- Local calculations followed by a final output assignment
+- Sentinel values and arithmetic boundary tests
+
+### Financial concepts
+
+Market value = quantity × current price.
+Cost basis = quantity × average purchase price.
+Unrealised P&L = market value − cost basis.
+
+Calculations exclude fees, taxes, dividends and currency conversion.
+
+### Remaining work
+
+- Portfolio totals and accumulation overflow checks
+- Percentage returns and allocation
+- CLI valuation display
+- Remaining Milestone 5 tests and review
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 5 remains in progress.

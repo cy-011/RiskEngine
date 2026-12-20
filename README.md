@@ -23,13 +23,15 @@ The first release, v0.1.0, has not yet been published.
 - Preserve existing data when an update is rejected.
 - Remove a holding after explicit confirmation.
 - Preserve the order and data of remaining holdings.
+- Calculate holding market value, cost basis and unrealised profit/loss.
+- Reject invalid valuation inputs and detect multiplication overflow.
 
 Portfolio data is held in memory and is lost when the application exits.
 
 ### Remaining Phase 1 features
 
-- Calculate market value, cost basis and allocation.
-- Calculate unrealised profit and loss.
+- Calculate portfolio totals, percentage returns and allocation.
+- Display valuation results through the CLI.
 - Save and load portfolio data using CSV.
 - Complete testing, documentation and release verification.
 
@@ -205,6 +207,7 @@ Five automated test programs run through make test:
 | tests/test_string.c | Whitespace trimming, empty input, destination capacity, oversized input and EOF |
 | tests/test_money.c | Exact cents conversion, supported formats, overflow boundaries, rejected formats and recovery |
 | tests/test_portfolio.c | Initialisation, creation, holding validation, duplicates, capacity and ticker lookup |
+| tests/test_valuation.c | Holding gains, losses, zero value, invalid inputs, overflow boundaries and output preservation |
 
 Tests also check preservation of previous values on rejected input,
 caller-owned holding data during normalisation, and stored holdings
@@ -247,6 +250,7 @@ Automated CLI integration tests remain planned.
 | src/cli.c | User prompts and display functions |
 | src/input.c | Reusable input readers |
 | src/portfolio.c | Portfolio operations and validation |
+| src/valuation.c | Financial calculations and arithmetic validation |
 | include/ | Public declarations and data structures |
 | tests/ | Automated C test sources |
 | docs/ | Project plan, algorithms and development log |
@@ -265,7 +269,9 @@ Automated CLI integration tests remain planned.
 - Holdings use whole-share quantities and prices in whole cents.
 - Data is not persisted between runs.
 - Prices are entered manually.
-- Portfolio valuation, allocation and profit/loss calculations remain planned.
+- Holding valuation is available at the function level; CLI valuation
+  display, portfolio totals, percentage returns and allocation remain planned.
+- Calculations exclude fees, taxes, dividends and currency conversion.
 - Fixed-size arrays limit the portfolio to 100 holdings.
 - Input readers use fixed-size buffers.
 - The application is an educational project and does not provide

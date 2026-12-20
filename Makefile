@@ -11,6 +11,7 @@ TEST_DOUBLE = $(BUILD_DIR)/test_double
 TEST_STRING = $(BUILD_DIR)/test_string
 TEST_PORTFOLIO = $(BUILD_DIR)/test_portfolio
 TEST_MONEY = $(BUILD_DIR)/test_money
+TEST_VALUATION = $(BUILD_DIR)/test_valuation
 
 .PHONY: all run test clean
 
@@ -40,7 +41,10 @@ $(TEST_PORTFOLIO): tests/test_portfolio.c src/portfolio.c $(HEADERS) | $(BUILD_D
 $(TEST_MONEY): tests/test_money.c src/input.c include/input.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) tests/test_money.c src/input.c -o $(TEST_MONEY)
 
-test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY)
+$(TEST_VALUATION): tests/test_valuation.c src/valuation.c include/valuation.h include/holding.h include/asset.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) tests/test_valuation.c src/valuation.c -o $(TEST_VALUATION)
+
+test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION)
 	{ printf '42\n  -7  \nabc\n12abc\n\n'; \
 	printf '2147483647\n-2147483648\n'; \
 	printf '2147483648\n-2147483649\n'; \
@@ -62,6 +66,7 @@ test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY
 	printf '.50\n12.\n12.345\n92233720368547758.08\n'; \
 	printf '%0150d\n' 0; \
 	printf '2.50'; } | ./$(TEST_MONEY)
+	./$(TEST_VALUATION)
 
 clean:
-	rm -f $(TARGET) $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY)
+	rm -f $(TARGET) $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION)

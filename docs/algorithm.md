@@ -680,3 +680,60 @@ and only-holding removal, cleared storage and reuse after removal.
 
 Manual checks cover confirmation, cancellation, invalid confirmation,
 missing tickers, empty state, re-adding a holding and EOF.
+
+## 16. Holding valuation
+
+### Objective
+
+Calculate market value, cost basis and unrealised profit/loss in cents.
+
+### Input
+
+A Holding pointer and a HoldingValuation output pointer.
+
+### Output
+
+VALUATION_OK, VALUATION_INVALID_ARGUMENT,
+VALUATION_INVALID_HOLDING or VALUATION_OVERFLOW.
+
+### Formulas
+
+Market value = quantity × current price.
+
+Cost basis = quantity × average purchase price.
+
+Unrealised P&L = market value − cost basis.
+
+### Algorithm
+
+1. Reject null pointers.
+2. Require positive quantity and average purchase price.
+3. Require a non-negative current price.
+4. Check each price against INT64_MAX divided by quantity.
+5. Reject overflow before performing multiplication.
+6. Calculate market value and cost basis locally.
+7. Subtract cost basis from market value.
+8. Copy the results to the output only after all checks succeed.
+
+### Assumptions and limitations
+
+- Prices are integer cents per share.
+- Quantity represents whole shares.
+- Both calculated totals must fit within int64_t.
+- Their difference fits because both totals are non-negative
+  and no greater than INT64_MAX.
+- Asset identity is not needed for these arithmetic calculations.
+- Failure preserves the output; the holding is never modified.
+- Fees, taxes, dividends and currency conversion are excluded.
+- These are holdings-based unrealised values, not historical returns.
+
+### Complexity
+
+Time: O(1).
+Extra space: O(1).
+
+### Validation
+
+Automated tests cover gains, losses, unchanged prices, zero current
+value, invalid arguments and numeric inputs, exact multiplication
+boundaries, overflow and preservation of output on failure.
