@@ -3,8 +3,8 @@ CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Iinclude
 
 BUILD_DIR = build
 TARGET = $(BUILD_DIR)/riskengine
-SOURCES = src/main.c src/input.c src/portfolio.c src/cli.c src/valuation.c
-HEADERS = include/input.h include/asset.h include/holding.h include/portfolio.h include/cli.h include/valuation.h
+SOURCES = src/main.c src/input.c src/portfolio.c src/cli.c src/valuation.c src/persistence.c
+HEADERS = include/input.h include/asset.h include/holding.h include/portfolio.h include/cli.h include/valuation.h include/persistence.h
 
 TEST_INPUT = $(BUILD_DIR)/test_input
 TEST_DOUBLE = $(BUILD_DIR)/test_double
@@ -12,6 +12,7 @@ TEST_STRING = $(BUILD_DIR)/test_string
 TEST_PORTFOLIO = $(BUILD_DIR)/test_portfolio
 TEST_MONEY = $(BUILD_DIR)/test_money
 TEST_VALUATION = $(BUILD_DIR)/test_valuation
+TEST_PERSISTENCE = $(BUILD_DIR)/test_persistence
 
 .PHONY: all run test clean
 
@@ -44,7 +45,10 @@ $(TEST_MONEY): tests/test_money.c src/input.c include/input.h | $(BUILD_DIR)
 $(TEST_VALUATION): tests/test_valuation.c src/valuation.c include/valuation.h include/portfolio.h include/holding.h include/asset.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) tests/test_valuation.c src/valuation.c -o $(TEST_VALUATION)
 
-test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION) $(TARGET)
+$(TEST_PERSISTENCE): tests/test_persistence.c src/persistence.c src/portfolio.c $(HEADERS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) tests/test_persistence.c src/persistence.c src/portfolio.c -o $(TEST_PERSISTENCE)
+
+test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION) $(TARGET) $(TEST_PERSISTENCE)
 	{ printf '42\n  -7  \nabc\n12abc\n\n'; \
 	printf '2147483647\n-2147483648\n'; \
 	printf '2147483648\n-2147483649\n'; \
@@ -68,6 +72,10 @@ test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY
 	printf '2.50'; } | ./$(TEST_MONEY)
 	./$(TEST_VALUATION)
 	sh tests/test_report.sh
+		@set -eu; \
+	test_dir=$$(mktemp -d); \
+	trap 'rm -f "$$test_dir/portfolio.csv"; rmdir "$$test_dir"' EXIT; \
+	./$(TEST_PERSISTENCE) "$$test_dir/portfolio.csv"
 
 clean:
-	rm -f $(TARGET) $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION)
+	rm -f $(TARGET) $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION) $(TEST_PERSISTENCE)
