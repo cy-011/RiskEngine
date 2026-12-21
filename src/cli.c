@@ -2,6 +2,7 @@
 #include <inttypes.h>
 
 #include "cli.h"
+#include "valuation.h"
 
 // Collect holding fields without modiying the portfolio.
 static InputResult read_holding(Holding *holding)
@@ -239,6 +240,22 @@ static void display_holding(const Holding *holding)
     printf("Current  price: USD %" PRId64 ".%02" PRId64 "\n",
             holding->current_price_cents / 100,
             holding->current_price_cents % 100);
+}
+
+// Print signed integer cents, including losses smaller then one dollar.
+static void print_money(int64_t cents)
+{
+    bool negative = cents < 0;
+
+    // Find the magnitude without directly negating INT64_MIN.
+    uint64_t magnitude = negative
+        ? (uint64_t)(-(cents + 1)) + 1
+        : (uint64_t)cents;
+
+    printf("USD %s%" PRIu64 ".%02" PRIu64,
+            negative ? "-" : "",
+            magnitude / 100,
+            magnitude % 100);
 }
 
 void cli_display_holdings(const Portfolio *portfolio)
@@ -522,4 +539,154 @@ InputResult cli_remove_holding(Portfolio *portfolio)
                         : "Holding could not be removed.");
 
     return INPUT_OK;
+}
+
+void cli_display_valuation(const Portfolio *portfolio)
+{
+    if (portfolio == NULL)
+    {
+        printf("Portfolio is unavailable.\n");
+        return;
+    }
+
+    if (!portfolio->is_created)
+    {
+        printf("Create a portfolio first.\n");
+        return;
+    }
+
+    // Validate every holding and the totals before printing the report.
+    PortfolioValuation totals;
+    ValuationResult result =
+        portfolio_calculate_valuation(portfolio, &totals);
+
+    if (result != VALUATION_OK)
+    {
+        if (result == VALUATION_OVERFLOW)
+        {
+            printf("Valuation unavailble: monetary values exceed "
+                   "the supported range.\n");
+        }
+        else
+        {
+            printf("Valuation unavailble: invalid portfolio data.\n");
+        }
+
+        return;
+    }
+
+    printf("\nPortfolio Valuation: %s (USD)\n", portfolio->name);
+    printf("Holdings: %zu\n", portfolio->holding_count);
+
+    if (portfolio->holding_count == 0)
+    {
+        printf("No holdings in this portfolio.\n");
+    }
+
+    for (size_t i = 0; i < portfolio->holding_count; i++)
+    {
+        const Holding *holding = &portfolio->holdings[i];
+        HoldingValuation value;
+
+        result = holding_calculate_valuation(holding, &value);
+
+        if (result != VALUATION_OK)
+        {
+            printf("Unable to calculate holding valuation.\n");
+            return;
+        }
+
+        printf("\n%s - %s\n",
+               holding->asset.ticker,
+               holding->asset.name);
+
+        printf("Market value: ");
+        print_money(value.market_value_cents);
+        printf("\n");
+
+        printf("Cost basis: ");
+        print_money(value.cost_basis_cents);
+        printf("\n");
+
+        printf("Unrealises P&P: ");
+        print_money(value.unrealised_pnl_cents);
+        printf("\n");
+
+        double return_percent;
+
+        result = valuation_calculate_return(
+                 value.unrealised_pnl_cents,
+                 value.cost_basis_cents,
+                 &return_percent
+        );
+
+        if (result == VALUATION_OK)
+        {
+            printf("Unrealised return: %.2f%%\n", return_percent);
+        }
+        else if (result == VALUATION_ZERO_DENOMINATOR)
+        {
+            printf("Unrealised return: N/A (zero cost basis)\n");
+        }
+        else
+        {
+            printf("Unrealised return: N/A (invalid inputs)\n");
+        }
+
+        double weight;
+
+        result = valuation_calculate_weight(
+                 value.market_value_cents,
+                 totals.total_market_value_cents,
+                 &weight
+        );
+
+        if (result == VALUATION_OK)
+        {
+            printf("Allocation: %.2f%%\n", weight * 100.0);
+        }
+        else if (result == VALUATION_ZERO_DENOMINATOR)
+        {
+            printf("Allocation: N/A (zero portfolio market value)\n");
+        }
+        else
+        {
+            printf("Allocation: N/A (invalid inputs)\n");
+        }
+    }
+
+    printf("\nPortfolio Totals\n");
+
+    printf("Market value: ");
+    print_money(totals.total_market_value_cents);
+    printf("\n");
+
+    printf("Cost basis: ");
+    print_money(totals.total_cost_basis_cents);
+    printf("\n");
+
+    printf("Unrealised P&L: ");
+    print_money(totals.total_unrealised_pnl_cents);
+    printf("\n");
+
+    double portfolio_return;
+
+    result = valuation_calculate_return(
+             totals.total_unrealised_pnl_cents,
+             totals.total_cost_basis_cents,
+             &portfolio_return
+    );
+
+    if (result == VALUATION_OK)
+    {
+        printf("Unrealised return: %.2f%%\n", portfolio_return);
+    }
+    else if (result == VALUATION_ZERO_DENOMINATOR)
+    {
+        printf("Unrealised return: N/A (zero cost basis)\n");
+    }
+    else
+    {
+        printf("Unrealised return: N/A (invalid inputs)\n");
+    }
 }

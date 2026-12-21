@@ -28,12 +28,14 @@ The first release, v0.1.0, has not yet been published.
 - Calculate holdings-based unrealised percentage returns.
 - Calculate holding weights and allocation percentages.
 - Report undefined ratios when the denominator is zero.
+- Display holding valuations and portfolio totals through the CLI.
+- Show unrealised returns and allocation percentages.
+- Display N/A for undefined ratios and report valuation overflow.
 
 Portfolio data is held in memory and is lost when the application exits.
 
 ### Remaining Phase 1 features
 
-- Display valuation results through the CLI.
 - Save and load portfolio data using CSV.
 - Complete testing, documentation and release verification.
 
@@ -93,7 +95,8 @@ The current menu provides:
 4. Find Holding
 5. Update Holding
 6. Remove Holding
-7. Exit
+7. Portfolio Valuation
+8. Exit
 ```
 
 Create a portfolio before adding holdings.
@@ -124,6 +127,14 @@ or EOF does not remove the holding.
 
 Removal deletes the holding from the portfolio snapshot. It does not
 represent a sale or calculate realised profit.
+
+Select Portfolio Valuation to display each holding's market value,
+cost basis, unrealised P&L, return percentage and allocation, followed
+by portfolio totals.
+
+Empty portfolios have zero monetary totals and an undefined return.
+Allocation is undefined when total market value is zero. Undefined
+ratios display as N/A. Arithmetic overflow prevents report generation.
 
 ### Example holding
 
@@ -233,6 +244,10 @@ Verify these behaviours with make run:
 - Removal requires confirmation and preserves remaining holdings.
 - Cancelled or invalid confirmation leaves the portfolio unchanged.
 - Removing the final holding leaves a usable, empty portfolio.
+- The valuation report matches manually calculated holding and portfolio values.
+- Small losses retain their sign and two-decimal formatting.
+- Empty and zero-valued portfolios display appropriate N/A ratios.
+- Overflow displays an error instead of financial results.
 
 CLI interaction and output formatting have been checked manually.
 Automated CLI integration tests remain planned.
@@ -271,8 +286,7 @@ Automated CLI integration tests remain planned.
 - Holdings use whole-share quantities and prices in whole cents.
 - Data is not persisted between runs.
 - Prices are entered manually.
-- Valuation, percentage returns and allocation calculations are available
-  at the function level; CLI valuation display remains planned.
+- Portfolio data and valuation reports are not yet saved to disk.
 - Percentage returns describe unrealised gain or loss against current
   holdings' cost basis, not annualised or historical performance.
 - Ratios use double precision and may contain small rounding differences.

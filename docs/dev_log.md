@@ -931,3 +931,151 @@ An empty portfolio has zero monetary totals.
 
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 5 remains in progress.
+
+## Session 14 — Percentage returns and portfolio allocation
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 5 — Portfolio valuation
+
+### Objectives and changes
+
+- Added unrealised percentage-return calculation.
+- Added holding allocation-weight calculation.
+- Converted integer operands to double before division.
+- Added explicit zero-denominator handling.
+- Rejected invalid values and inconsistent long-only inputs.
+- Preserved output values on failure.
+- Added ratio tests using floating-point tolerances.
+- Updated README, project progress and algorithm sections 18 and 19.
+
+### Files created or modified
+
+- include/valuation.h
+- src/valuation.c
+- tests/test_valuation.c
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All six automated test programs passed.
+
+Return tests covered gains, losses, unchanged value, total loss,
+gains above 100%, fractional results, large inputs, invalid inputs,
+zero cost basis and output preservation.
+
+Weight tests covered zero, partial and full allocation, fractional
+results, large inputs, approximately unit-sum weights, invalid inputs,
+zero portfolio value and output preservation.
+
+### Concepts learned
+
+- Floating-point division and integer-to-double conversion
+- Absolute tolerance comparisons using fabs
+- Explicit handling of undefined ratios
+- Fractions versus percentages
+- Preserving exact monetary inputs while calculating approximate ratios
+
+### Financial concepts
+
+Unrealised return percentage = P&L / cost basis × 100.
+Holding weight = holding market value / portfolio market value.
+Allocation percentage = weight × 100.
+
+Returns describe the current holdings snapshot, not annualised or
+historical performance. Allocation measures value concentration,
+not risk contribution.
+
+### Remaining work
+
+- CLI valuation, return and allocation display
+- Remaining Milestone 5 tests and review
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 5 remains in progress.
+
+## Session 15 — CLI valuation report
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 5 — Portfolio valuation
+
+### Objectives and changes
+
+- Connected valuation calculations to a CLI report.
+- Displayed holding values, P&L, returns and allocation.
+- Displayed portfolio totals and unrealised return.
+- Added signed integer-cent formatting.
+- Displayed N/A for undefined ratios.
+- Reported valuation overflow before printing financial results.
+- Changed Exit to menu option 8.
+- Updated README, project progress and algorithm sections 3 and 20.
+
+### Files created or modified
+
+- include/cli.h
+- src/cli.c
+- src/main.c
+- Makefile
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All six automated test programs passed.
+
+Manual report checks matched calculated values for a portfolio
+containing both a gain and a loss.
+
+Additional checks covered uncreated and empty portfolios, zero
+market value, undefined allocation, a five-cent loss, total loss,
+overflow reporting and exit.
+
+### Issues resolved
+
+Added src/valuation.c to the application build and valuation.h
+to its header dependencies.
+
+### Concepts learned
+
+- Separating calculations from report presentation
+- Portable signed monetary formatting
+- Unsigned magnitude conversion
+- Formatting percentages with two decimal places
+- Presenting undefined ratios explicitly
+- Linking implementation files into the application
+
+### Financial concepts
+
+Reports combine holding and portfolio valuations.
+Unrealised returns describe current holdings against cost basis.
+Allocation measures the share of current market value.
+Rounded allocation percentages may not sum to exactly 100%.
+
+### Milestone review
+
+Holding and portfolio valuation, unrealised percentage returns,
+allocation and CLI reporting are implemented.
+
+All six automated test programs and manual report checks passed.
+Milestone 5 — Portfolio valuation completed.
+
+Automated CLI report tests remain planned for the testing milestone.
+
+### Next steps
+
+Review Milestone 6 — Portfolio display and reporting requirements
+against the implemented report.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.

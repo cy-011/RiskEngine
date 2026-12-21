@@ -167,8 +167,10 @@ Scope:
 - [x] Test invalid arguments, numeric inputs and overflow boundaries.
 - [x] Test portfolio totals, invalid state and accumulation overflow.
 - [x] Test percentage returns and allocation.
-- [ ] Connect valuation results to the CLI.
-- [ ] Complete Milestone 5 review.
+- [x] Connect valuation results to the CLI.
+- [x] Verify report totals, returns and allocation manually.
+- [x] Verify empty portfolios, zero-value allocation and overflow reporting.
+- [x] Complete Milestone 5 review.
 
 ### Remaining of Phase 1
 

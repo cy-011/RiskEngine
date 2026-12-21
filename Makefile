@@ -3,8 +3,8 @@ CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Iinclude
 
 BUILD_DIR = build
 TARGET = $(BUILD_DIR)/riskengine
-SOURCES = src/main.c src/input.c src/portfolio.c src/cli.c
-HEADERS = include/input.h include/asset.h include/holding.h include/portfolio.h include/cli.h
+SOURCES = src/main.c src/input.c src/portfolio.c src/cli.c src/valuation.c
+HEADERS = include/input.h include/asset.h include/holding.h include/portfolio.h include/cli.h include/valuation.h
 
 TEST_INPUT = $(BUILD_DIR)/test_input
 TEST_DOUBLE = $(BUILD_DIR)/test_double

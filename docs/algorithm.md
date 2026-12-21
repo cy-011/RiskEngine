@@ -106,7 +106,7 @@ Repeat the menu until the user selects Exit or input ends.
 ### Algorithm
 
 1. Initialise the portfolio before entering the menu loop.
-2. Display the seven menu options.
+2. Display the eight menu options.
 3. Read the menu choice using read_int.
 4. Exit cleanly if menu input ends.
 5. Display an error and repeat if menu input is invalid.
@@ -116,10 +116,11 @@ Repeat the menu until the user selects Exit or input ends.
 9. Choice 4 calls cli_find_holding.
 10. Choice 5 calls cli_update_holding.
 11. Choice 6 calls cli_remove_holding.
-12. Choice 7 exits.
-13. Unsupported choices display an error.
-14. If a CLI action returns INPUT_END, exit cleanly.
-15. Otherwise, display the menu again.
+12. Choice 7 calls cli_display_valuation.
+13. Choice 8 exits.
+14. Unsupported choices display an error.
+15. If a CLI action returns INPUT_END, exit cleanly.
+16. Otherwise, display the menu again.
 
 ## 4. Decimal input validation
   
@@ -894,3 +895,51 @@ Extra space: O(1).
 Tests cover zero, partial and full allocation, fractional results,
 large inputs, approximately unit-sum weights, invalid arguments,
 zero total value and output preservation.
+
+## 20. CLI valuation report
+
+### Objective
+
+Display holding valuations, percentage returns, allocation and
+portfolio totals without modifying portfolio data.
+
+### Algorithm
+
+1. Reject an unavailable or uncreated portfolio.
+2. Calculate and validate portfolio totals before printing the report.
+3. Report overflow or invalid data if calculation fails.
+4. Display the portfolio name and active holding count.
+5. Calculate and display each holding's market value, cost basis
+   and unrealised P&L.
+6. Calculate and display each holding's return and allocation.
+7. Display N/A with a reason when a ratio is undefined.
+8. Display portfolio monetary totals and unrealised return.
+
+### Monetary formatting
+
+1. Record whether the integer-cent amount is negative.
+2. Calculate its unsigned magnitude without directly negating INT64_MIN.
+3. Divide by 100 for whole dollars and use remainder for cents.
+4. Print the sign separately and cents with two digits.
+
+### Assumptions and limitations
+
+- Financial calculations remain in valuation.c.
+- Display uses two decimal places; underlying ratios are not rounded
+  before formatting.
+- Displayed allocation percentages may not sum to exactly 100%
+  because each is rounded independently.
+- Empty portfolios have zero totals and undefined percentage return.
+- Zero total market value makes allocation undefined.
+- Reports do not modify stored data.
+
+### Complexity
+
+Time: O(h), where h is the active holding count.
+Extra space: O(1).
+
+### Validation
+
+Manual checks cover mixed gains and losses, portfolio totals,
+percentage returns, allocation, uncreated and empty portfolios,
+zero market value, sub-dollar losses and overflow reporting.

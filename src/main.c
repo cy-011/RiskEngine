@@ -23,7 +23,8 @@ int main(void)
         printf("4. Find Holding\n");
         printf("5. Update Holding\n");
         printf("6. Remove Holding\n");
-        printf("7. Exit\n");
+        printf("7. Portfolio Valuation\n");
+        printf("8. Exit\n");
 
 
         InputResult result = read_int("Enter your choice: ", &choice);
@@ -68,11 +69,15 @@ int main(void)
                 break;
 
             case 7:
+                cli_display_valuation(&portfolio);
+                break;
+
+            case 8:
                 printf("Exiting RiskEngine.\n");
                 return 0;
 
             default:
-                printf("Invalid choice. Please select 1 to 7.\n");
+                printf("Invalid choice. Please select 1 to 8.\n");
                 break;
         }
 
