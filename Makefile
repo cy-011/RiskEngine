@@ -44,7 +44,7 @@ $(TEST_MONEY): tests/test_money.c src/input.c include/input.h | $(BUILD_DIR)
 $(TEST_VALUATION): tests/test_valuation.c src/valuation.c include/valuation.h include/portfolio.h include/holding.h include/asset.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) tests/test_valuation.c src/valuation.c -o $(TEST_VALUATION)
 
-test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION)
+test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION) $(TARGET)
 	{ printf '42\n  -7  \nabc\n12abc\n\n'; \
 	printf '2147483647\n-2147483648\n'; \
 	printf '2147483648\n-2147483649\n'; \
@@ -67,6 +67,7 @@ test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY
 	printf '%0150d\n' 0; \
 	printf '2.50'; } | ./$(TEST_MONEY)
 	./$(TEST_VALUATION)
+	sh tests/test_report.sh
 
 clean:
 	rm -f $(TARGET) $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION)

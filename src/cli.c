@@ -237,7 +237,7 @@ static void display_holding(const Holding *holding)
             holding->average_purchase_price_cents / 100,
             holding->average_purchase_price_cents % 100);
 
-    printf("Current  price: USD %" PRId64 ".%02" PRId64 "\n",
+    printf("Current price: USD %" PRId64 ".%02" PRId64 "\n",
             holding->current_price_cents / 100,
             holding->current_price_cents % 100);
 }
@@ -273,7 +273,7 @@ void cli_display_holdings(const Portfolio *portfolio)
     }
 
     printf("\nPortfolio: %s (USD)\n", portfolio->name);
-    printf("Holding: %zu\n", portfolio->holding_count);
+    printf("Holdings: %zu\n", portfolio->holding_count);
 
     if (portfolio->holding_count == 0)
     {
@@ -569,7 +569,7 @@ void cli_display_valuation(const Portfolio *portfolio)
         }
         else
         {
-            printf("Valuation unavailble: invalid portfolio data.\n");
+            printf("Valuation unavaiable: invalid portfolio data.\n");
         }
 
         return;
@@ -600,6 +600,18 @@ void cli_display_valuation(const Portfolio *portfolio)
                holding->asset.ticker,
                holding->asset.name);
 
+        printf("Category: %s\n",
+                category_name(holding->asset.category));
+        printf("Quantity: %d\n", holding->quantity);
+
+        printf("Average purchase price: ");
+        print_money(holding->average_purchase_price_cents);
+        printf("\n");
+
+        printf("Current price: ");
+        print_money(holding->current_price_cents);
+        printf("\n");
+
         printf("Market value: ");
         print_money(value.market_value_cents);
         printf("\n");
@@ -608,7 +620,7 @@ void cli_display_valuation(const Portfolio *portfolio)
         print_money(value.cost_basis_cents);
         printf("\n");
 
-        printf("Unrealises P&P: ");
+        printf("Unrealises P&L: ");
         print_money(value.unrealised_pnl_cents);
         printf("\n");
 

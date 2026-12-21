@@ -172,9 +172,35 @@ Scope:
 - [x] Verify empty portfolios, zero-value allocation and overflow reporting.
 - [x] Complete Milestone 5 review.
 
+### Milestone 6 — Portfolio display and reporting
+
+#### Report content
+
+- [x] Display portfolio name and holding count.
+- [x] Display ticker, asset name and category.
+- [x] Display quantities and per-share purchase and current prices.
+- [x] Display holding market values and cost bases.
+- [x] Display holding unrealised P&L and percentage returns.
+- [x] Display allocation percentages.
+- [x] Display portfolio monetary totals and percentage return.
+
+#### Formatting and exceptional states
+
+- [x] Format monetary values consistently with two decimal places.
+- [x] Preserve negative signs for sub-dollar losses.
+- [x] Standardise report labels.
+- [x] Handle uncreated and empty portfolios.
+- [x] Display N/A for undefined ratios.
+- [x] Report valuation overflow without printing financial results.
+
+#### Verification
+
+- [x] Manually verify the complete report.
+- [x] Add an automated CLI report integration test.
+- [x] Complete Milestone 6 review.
+
 ### Remaining of Phase 1
 
-- [ ] Milestone 6 - Portfolio display and reporting
 - [ ] Milestone 7 - CSV persistence
 - [ ] Milestone 8 - Testing
 - [ ] Milestone 9 - Refractoring and documentation

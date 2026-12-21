@@ -31,6 +31,7 @@ The first release, v0.1.0, has not yet been published.
 - Display holding valuations and portfolio totals through the CLI.
 - Show unrealised returns and allocation percentages.
 - Display N/A for undefined ratios and report valuation overflow.
+- Display complete holding details alongside calculated valuation results.
 
 Portfolio data is held in memory and is lost when the application exits.
 
@@ -222,6 +223,13 @@ Five automated test programs run through make test:
 | tests/test_portfolio.c | Initialisation, creation, holding validation, duplicates, capacity and ticker lookup |
 | tests/test_valuation.c | Holding and portfolio values, arithmetic boundaries, overflow, percentage returns, allocation weights, zero denominators and output preservation |
 
+A shell integration test, tests/test_report.sh, runs the application
+through portfolio creation, holding entry and valuation reporting.
+It checks expected report fields, monetary values and percentages.
+
+make test runs all six C test programs and this CLI report test.
+The integration test requires a POSIX shell and grep.
+
 Tests also check preservation of previous values on rejected input,
 caller-owned holding data during normalisation, and stored holdings
 when capacity is exceeded.
@@ -250,7 +258,8 @@ Verify these behaviours with make run:
 - Overflow displays an error instead of financial results.
 
 CLI interaction and output formatting have been checked manually.
-Automated CLI integration tests remain planned.
+The main successful report flow has automated integration coverage.
+Additional CLI error-path and interaction tests remain planned.
 
 ### Testing conventions
 

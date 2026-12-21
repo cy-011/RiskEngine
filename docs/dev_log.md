@@ -1079,3 +1079,73 @@ against the implemented report.
 ### Release status
 
 Unreleased. Phase 1 targets v0.1.0.
+
+## Session 16 — Portfolio display and reporting review
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 6 — Portfolio display and reporting
+
+### Objectives and changes
+
+- Reviewed report requirements against implemented functionality.
+- Added category, quantity and per-share prices to the valuation report.
+- Standardised report labels and corrected display typos.
+- Reused the shared monetary formatter for added price fields.
+- Added tests/test_report.sh for the successful CLI report flow.
+- Made the application a dependency of make test.
+- Updated README, the Milestone 6 checklist and algorithm section 20.
+
+### Files created or modified
+
+- src/cli.c
+- tests/test_report.sh
+- Makefile
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All six C test programs and the CLI report integration test passed.
+
+The integration test creates a portfolio, adds a holding and verifies
+report fields, exact monetary output, return percentage, allocation
+and the portfolio totals heading.
+
+The complete report was also verified manually.
+
+### Concepts learned
+
+- Reviewing requirements against existing features
+- Shell scripts and POSIX sh
+- Application-level integration testing
+- Feeding scripted input through a pipe
+- Checking complete literal output lines with grep
+- Separating calculation tests from presentation tests
+
+### Financial concepts
+
+The complete report combines stored holding details with calculated
+values, returns and allocation. No new financial formulas were added.
+
+### Milestone review
+
+All required holding details, valuation results, returns, allocation
+and portfolio totals are displayed.
+
+All six C test programs, the CLI report integration test and manual
+report checks passed.
+
+Milestone 6 — Portfolio display and reporting completed.
+Additional CLI integration scenarios remain planned.
+
+### Next steps
+
+Begin Milestone 7 — CSV persistence.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.

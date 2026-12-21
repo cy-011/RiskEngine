@@ -909,8 +909,8 @@ portfolio totals without modifying portfolio data.
 2. Calculate and validate portfolio totals before printing the report.
 3. Report overflow or invalid data if calculation fails.
 4. Display the portfolio name and active holding count.
-5. Calculate and display each holding's market value, cost basis
-   and unrealised P&L.
+5. Display each holding's ticker, name, category, quantity, per-share
+   prices, market value, cost basis and unrealised P&L.
 6. Calculate and display each holding's return and allocation.
 7. Display N/A with a reason when a ratio is undefined.
 8. Display portfolio monetary totals and unrealised return.
@@ -940,6 +940,13 @@ Extra space: O(1).
 
 ### Validation
 
-Manual checks cover mixed gains and losses, portfolio totals,
-percentage returns, allocation, uncreated and empty portfolios,
-zero market value, sub-dollar losses and overflow reporting.
+Manual checks cover complete report fields, mixed gains and losses,
+portfolio totals, percentage returns, allocation, uncreated and empty
+portfolios, zero market value, sub-dollar losses and overflow reporting.
+
+tests/test_report.sh runs the application with known input and checks
+complete output lines for holding details, monetary results, return,
+allocation and the portfolio totals heading.
+
+The Makefile builds the application before running the integration test.
+Additional CLI scenarios remain planned for the testing milestone.
