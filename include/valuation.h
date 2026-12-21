@@ -13,7 +13,8 @@ typedef enum
     VALUATION_INVALID_HOLDING,
     VALUATION_OVERFLOW,
     VALUATION_NOT_CREATED,
-    VALUATION_INVALID_PORTFOLIO
+    VALUATION_INVALID_PORTFOLIO,
+    VALUATION_ZERO_DENOMINATOR
 } ValuationResult;
 
 typedef struct
@@ -41,6 +42,20 @@ typedef struct
 ValuationResult portfolio_calculate_valuation(
     const Portfolio *portfolio,
     PortfolioValuation *valuation
+);
+
+// Calculate unrealised return as a percentage.
+ValuationResult valuation_calculate_return(
+    int64_t unrealised_pnl_cents,
+    int64_t cost_basis_cents,
+    double *return_percent
+);
+
+// Calculate a holding's weight as a fraction between zero and one.
+ValuationResult valuation_calculate_weight(
+    int64_t holding_market_value_cents,
+    int64_t portfolio_market_value_cents,
+    double *weight
 );
 
 #endif

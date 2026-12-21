@@ -107,3 +107,68 @@ ValuationResult portfolio_calculate_valuation(
 
     return VALUATION_OK;
 }
+
+ValuationResult valuation_calculate_return(
+    int64_t unrealised_pnl_cents,
+    int64_t cost_basis_cents,
+    double *return_percent
+)
+{
+    if (return_percent == NULL || cost_basis_cents < 0)
+    {
+        return VALUATION_INVALID_ARGUMENT;
+    }
+
+    if (cost_basis_cents == 0)
+    {
+        return VALUATION_ZERO_DENOMINATOR;
+    }
+
+    if (unrealised_pnl_cents < -cost_basis_cents)
+    {
+        return VALUATION_INVALID_ARGUMENT;
+    }
+
+    // Convert before division to preserve fractional result.
+    // Multiply after division to avoid integer multiplication overflow.
+    double calculated =
+        ((double)unrealised_pnl_cents / (double)cost_basis_cents) * 100.0;
+
+    *return_percent = calculated;
+
+    return VALUATION_OK;
+}
+
+ValuationResult valuation_calculate_weight(
+    int64_t holding_market_value_cents,
+    int64_t portfolio_market_value_cents,
+    double *weight
+)
+{
+    if (weight == NULL ||
+        holding_market_value_cents < 0 ||
+        portfolio_market_value_cents < 0)
+    {
+        return VALUATION_INVALID_ARGUMENT;
+    }
+
+    if (portfolio_market_value_cents == 0)
+    {
+        return VALUATION_ZERO_DENOMINATOR;
+    }
+
+    // A holding cannot exceed the total value that includes it.
+    if (holding_market_value_cents > portfolio_market_value_cents)
+    {
+        return VALUATION_INVALID_ARGUMENT;
+    }
+
+    // Return a fraction; multiply by 100 when displaying a percentage.
+    double calculated =
+        (double)holding_market_value_cents /
+        (double)portfolio_market_value_cents;
+
+    *weight = calculated;
+
+    return VALUATION_OK;
+}

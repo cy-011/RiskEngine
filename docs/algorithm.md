@@ -795,3 +795,102 @@ Automated tests cover empty portfolios, mixed gains and losses,
 zero market value, unchanged-price totals, invalid arguments,
 invalid counts, invalid holdings, multiplication overflow,
 exact accumulation boundaries and accumulation overflow.
+
+## 18. Unrealised percentage return
+
+### Objective
+
+Express unrealised profit or loss as a percentage of cost basis.
+
+### Input
+
+Unrealised P&L in cents, cost basis in cents and an output pointer.
+
+### Output
+
+VALUATION_OK, VALUATION_INVALID_ARGUMENT or
+VALUATION_ZERO_DENOMINATOR.
+
+### Formula
+
+Return percentage = (unrealised P&L / cost basis) × 100.
+
+### Algorithm
+
+1. Reject a null output pointer or negative cost basis.
+2. Return VALUATION_ZERO_DENOMINATOR for zero cost basis.
+3. Reject losses greater than the full cost basis.
+4. Convert operands to double before division.
+5. Divide P&L by cost basis, then multiply by 100.
+6. Store the percentage only after validation succeeds.
+
+### Assumptions and limitations
+
+- Inputs describe a long-only holdings snapshot.
+- Losses cannot exceed 100%; gains may exceed 100%.
+- The result is not annualised or time-series performance.
+- Callers supply consistent P&L and cost-basis values.
+- Results use approximate double arithmetic.
+- Failure preserves the output.
+
+### Complexity
+
+Time: O(1).
+Extra space: O(1).
+
+### Validation
+
+Tests cover gains, losses, zero return, total loss, gains above 100%,
+fractional results, large inputs, invalid arguments, zero cost basis
+and output preservation.
+
+## 19. Holding allocation weight
+
+### Objective
+
+Calculate a holding's fraction of total portfolio market value.
+
+### Input
+
+Holding and portfolio market values in cents and an output pointer.
+
+### Output
+
+VALUATION_OK, VALUATION_INVALID_ARGUMENT or
+VALUATION_ZERO_DENOMINATOR.
+
+### Formulas
+
+Weight = holding market value / portfolio market value.
+
+Allocation percentage = weight × 100.
+
+### Algorithm
+
+1. Reject a null output pointer or negative market values.
+2. Return VALUATION_ZERO_DENOMINATOR for zero portfolio value.
+3. Reject a holding value greater than the portfolio value.
+4. Convert operands to double before division.
+5. Store the resulting weight.
+
+### Assumptions and limitations
+
+- Market values describe a long-only portfolio.
+- Successful weights lie between zero and one.
+- A zero-valued holding has zero weight in a positive-valued portfolio.
+- Weights are undefined when the whole portfolio is worth zero.
+- Callers supply consistent holding and portfolio values.
+- Allocation measures value concentration, not risk contribution.
+- Results use approximate double arithmetic.
+- Failure preserves the output.
+
+### Complexity
+
+Time: O(1).
+Extra space: O(1).
+
+### Validation
+
+Tests cover zero, partial and full allocation, fractional results,
+large inputs, approximately unit-sum weights, invalid arguments,
+zero total value and output preservation.

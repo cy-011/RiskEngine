@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <math.h>
 
 #include "valuation.h"
 
@@ -376,6 +377,137 @@ static void test_portfolio_accumulation_overflow(void)
     assert_portfolio_output_unchanged(&valuation);
 }
 
+/* Allow small rounding differences in floating-point results. */
+static void assert_close(double actual, double expected)
+{
+    assert(fabs(actual - expected) < 1e-9);
+}
+
+static void test_percentage_returns(void)
+{
+    double result = 999.0;
+
+    /* Positive, negative, unchanged and total-loss returns. */
+    assert(valuation_calculate_return(15000, 150000, &result) ==
+           VALUATION_OK);
+    assert_close(result, 10.0);
+
+    assert(valuation_calculate_return(-15000, 150000, &result) ==
+           VALUATION_OK);
+    assert_close(result, -10.0);
+
+    assert(valuation_calculate_return(0, 150000, &result) ==
+           VALUATION_OK);
+    assert_close(result, 0.0);
+
+    assert(valuation_calculate_return(-150000, 150000, &result) ==
+           VALUATION_OK);
+    assert_close(result, -100.0);
+
+    /* Gains may exceed 100%; fractional returns must be retained. */
+    assert(valuation_calculate_return(300000, 150000, &result) ==
+           VALUATION_OK);
+    assert_close(result, 200.0);
+
+    assert(valuation_calculate_return(1, 3, &result) ==
+           VALUATION_OK);
+    assert_close(result, 100.0 / 3.0);
+
+    /* Large inputs must not require integer multiplication by 100. */
+    assert(valuation_calculate_return(INT64_MAX, INT64_MAX, &result) ==
+           VALUATION_OK);
+    assert_close(result, 100.0);
+}
+
+static void test_return_failures(void)
+{
+    double result = 999.0;
+
+    assert(valuation_calculate_return(100, 1000, NULL) ==
+           VALUATION_INVALID_ARGUMENT);
+
+    /* A zero cost basis makes percentage return undefined. */
+    assert(valuation_calculate_return(0, 0, &result) ==
+           VALUATION_ZERO_DENOMINATOR);
+    assert(result == 999.0);
+
+    assert(valuation_calculate_return(100, -1, &result) ==
+           VALUATION_INVALID_ARGUMENT);
+    assert(result == 999.0);
+
+    /* Long-only losses cannot exceed the entire cost basis. */
+    assert(valuation_calculate_return(-1001, 1000, &result) ==
+           VALUATION_INVALID_ARGUMENT);
+    assert(result == 999.0);
+
+    assert(valuation_calculate_return(INT64_MIN, INT64_MAX, &result) ==
+           VALUATION_INVALID_ARGUMENT);
+    assert(result == 999.0);
+}
+
+static void test_allocation_weights(void)
+{
+    double weight = 999.0;
+
+    /* Weights are fractions, not percentages. */
+    assert(valuation_calculate_weight(50000, 200000, &weight) ==
+           VALUATION_OK);
+    assert_close(weight, 0.25);
+    assert_close(weight * 100.0, 25.0);
+
+    assert(valuation_calculate_weight(0, 200000, &weight) ==
+           VALUATION_OK);
+    assert_close(weight, 0.0);
+
+    assert(valuation_calculate_weight(200000, 200000, &weight) ==
+           VALUATION_OK);
+    assert_close(weight, 1.0);
+
+    assert(valuation_calculate_weight(1, 3, &weight) ==
+           VALUATION_OK);
+    assert_close(weight, 1.0 / 3.0);
+
+    assert(valuation_calculate_weight(INT64_MAX, INT64_MAX, &weight) ==
+           VALUATION_OK);
+    assert_close(weight, 1.0);
+
+    /* Weights of all holdings should sum approximately to one. */
+    double first;
+    double second;
+
+    assert(valuation_calculate_weight(165000, 255000, &first) ==
+           VALUATION_OK);
+    assert(valuation_calculate_weight(90000, 255000, &second) ==
+           VALUATION_OK);
+    assert_close(first + second, 1.0);
+}
+
+static void test_weight_failures(void)
+{
+    double weight = 999.0;
+
+    assert(valuation_calculate_weight(100, 1000, NULL) ==
+           VALUATION_INVALID_ARGUMENT);
+
+    /* An entirely zero-valued portfolio has undefined weights. */
+    assert(valuation_calculate_weight(0, 0, &weight) ==
+           VALUATION_ZERO_DENOMINATOR);
+    assert(weight == 999.0);
+
+    assert(valuation_calculate_weight(-1, 1000, &weight) ==
+           VALUATION_INVALID_ARGUMENT);
+    assert(weight == 999.0);
+
+    assert(valuation_calculate_weight(100, -1, &weight) ==
+           VALUATION_INVALID_ARGUMENT);
+    assert(weight == 999.0);
+
+    /* A holding cannot be worth more than its containing portfolio. */
+    assert(valuation_calculate_weight(1001, 1000, &weight) ==
+           VALUATION_INVALID_ARGUMENT);
+    assert(weight == 999.0);
+}
+
 int main(void)
 {
     test_holding_values();
@@ -384,6 +516,10 @@ int main(void)
     test_portfolio_totals();
     test_portfolio_failures();
     test_portfolio_accumulation_overflow();
+    test_percentage_returns();
+    test_return_failures();
+    test_allocation_weights();
+    test_weight_failures();
 
     printf("Valuation tests passed.\n");
 
