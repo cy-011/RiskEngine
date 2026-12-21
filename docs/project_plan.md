@@ -153,18 +153,20 @@ Scope:
 
 #### Portfolio calculations
 
-- [ ] Calculate total market value and cost basis.
-- [ ] Calculate total unrealised profit and loss.
-- [ ] Detect overflow when accumulating totals.
+- [x] Calculate total market value and cost basis.
+- [x] Calculate total unrealised profit and loss.
+- [x] Detect overflow when accumulating totals.
 - [ ] Calculate unrealised percentage returns.
 - [ ] Calculate holding weights and allocation percentages.
-- [ ] Handle empty portfolios and division by zero.
+- [x] Return zero totals for a created, empty portfolio.
+- [ ] Handle division by zero in returns and allocation.
 
 #### Testing and integration
 
 - [x] Test holding gains, losses, unchanged prices and zero value.
 - [x] Test invalid arguments, numeric inputs and overflow boundaries.
-- [ ] Test portfolio totals, returns and allocation.
+- [x] Test portfolio totals, invalid state and accumulation overflow.
+- [ ] Test percentage returns and allocation.
 - [ ] Connect valuation results to the CLI.
 - [ ] Complete Milestone 5 review.
 

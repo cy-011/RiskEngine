@@ -41,7 +41,7 @@ $(TEST_PORTFOLIO): tests/test_portfolio.c src/portfolio.c $(HEADERS) | $(BUILD_D
 $(TEST_MONEY): tests/test_money.c src/input.c include/input.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) tests/test_money.c src/input.c -o $(TEST_MONEY)
 
-$(TEST_VALUATION): tests/test_valuation.c src/valuation.c include/valuation.h include/holding.h include/asset.h | $(BUILD_DIR)
+$(TEST_VALUATION): tests/test_valuation.c src/valuation.c include/valuation.h include/portfolio.h include/holding.h include/asset.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) tests/test_valuation.c src/valuation.c -o $(TEST_VALUATION)
 
 test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY) $(TEST_VALUATION)

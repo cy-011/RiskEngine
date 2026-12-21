@@ -30,7 +30,7 @@ Portfolio data is held in memory and is lost when the application exits.
 
 ### Remaining Phase 1 features
 
-- Calculate portfolio totals, percentage returns and allocation.
+- Calculate percentage returns and allocation.
 - Display valuation results through the CLI.
 - Save and load portfolio data using CSV.
 - Complete testing, documentation and release verification.
@@ -208,6 +208,7 @@ Five automated test programs run through make test:
 | tests/test_money.c | Exact cents conversion, supported formats, overflow boundaries, rejected formats and recovery |
 | tests/test_portfolio.c | Initialisation, creation, holding validation, duplicates, capacity and ticker lookup |
 | tests/test_valuation.c | Holding gains, losses, zero value, invalid inputs, overflow boundaries and output preservation |
+| tests/test_valuation.c | Holding and portfolio values, invalid inputs, arithmetic boundaries, multiplication and accumulation overflow, and output preservation |
 
 Tests also check preservation of previous values on rejected input,
 caller-owned holding data during normalisation, and stored holdings
@@ -269,8 +270,8 @@ Automated CLI integration tests remain planned.
 - Holdings use whole-share quantities and prices in whole cents.
 - Data is not persisted between runs.
 - Prices are entered manually.
-- Holding valuation is available at the function level; CLI valuation
-  display, portfolio totals, percentage returns and allocation remain planned.
+- Holding and portfolio valuation are available at the function level;
+  CLI valuation display, percentage returns and allocation remain planned.
 - Calculations exclude fees, taxes, dividends and currency conversion.
 - Fixed-size arrays limit the portfolio to 100 holdings.
 - Input readers use fixed-size buffers.

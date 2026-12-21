@@ -4,12 +4,16 @@
 #include <stdint.h>
 
 #include "holding.h"
+#include "portfolio.h"
+
 typedef enum
 {
     VALUATION_OK,
     VALUATION_INVALID_ARGUMENT,
     VALUATION_INVALID_HOLDING,
-    VALUATION_OVERFLOW
+    VALUATION_OVERFLOW,
+    VALUATION_NOT_CREATED,
+    VALUATION_INVALID_PORTFOLIO
 } ValuationResult;
 
 typedef struct
@@ -24,6 +28,19 @@ typedef struct
 ValuationResult holding_calculate_valuation(
     const Holding *holding,
     HoldingValuation *valuation
+);
+
+typedef struct
+{
+    int64_t total_market_value_cents;
+    int64_t total_cost_basis_cents;
+    int64_t total_unrealised_pnl_cents;
+} PortfolioValuation;
+
+// Calculate totals for a created portfolio without modifying it.
+ValuationResult portfolio_calculate_valuation(
+    const Portfolio *portfolio,
+    PortfolioValuation *valuation
 );
 
 #endif

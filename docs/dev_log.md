@@ -861,3 +861,73 @@ Calculations exclude fees, taxes, dividends and currency conversion.
 
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 5 remains in progress.
+
+## Session 13 — Portfolio totals
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 5 — Portfolio valuation
+
+### Objectives and changes
+
+- Added PortfolioValuation and portfolio_calculate_valuation.
+- Reused holding valuation for each active holding.
+- Calculated total market value, cost basis and unrealised P&L.
+- Checked accumulation bounds before adding values.
+- Returned zero totals for a created, empty portfolio.
+- Rejected uncreated portfolios and invalid holding counts.
+- Preserved output on failure and left portfolio data unchanged.
+- Organised valuation tests into helper functions outside main.
+- Updated README, project progress and algorithm section 17.
+
+### Files created or modified
+
+- include/valuation.h
+- src/valuation.c
+- tests/test_valuation.c
+- Makefile
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All six automated test programs passed.
+
+Portfolio tests covered empty portfolios, mixed gains and losses,
+zero market value, unchanged-price totals, invalid arguments,
+invalid state, invalid holdings, multiplication overflow, exact
+accumulation boundaries and accumulation overflow.
+
+### Issues resolved
+
+Replaced PORTFOLIO_NOT_CREATED with VALUATION_NOT_CREATED
+to match the function's return enum.
+
+### Concepts learned
+
+- Reusing validated calculations
+- Accumulating totals with checked integer addition
+- Propagating failure statuses
+- Preserving output until the full calculation succeeds
+- Organising tests into focused helper functions
+
+### Financial concepts
+
+Portfolio market value and cost basis are sums of holding values.
+Total unrealised P&L is total market value minus total cost basis.
+An empty portfolio has zero monetary totals.
+
+### Remaining work
+
+- Percentage returns and allocation
+- Division-by-zero handling for ratio calculations
+- CLI valuation display
+- Remaining Milestone 5 tests and review
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 5 remains in progress.

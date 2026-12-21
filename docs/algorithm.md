@@ -737,3 +737,61 @@ Extra space: O(1).
 Automated tests cover gains, losses, unchanged prices, zero current
 value, invalid arguments and numeric inputs, exact multiplication
 boundaries, overflow and preservation of output on failure.
+
+## 17. Portfolio valuation totals
+
+### Objective
+
+Calculate total market value, cost basis and unrealised profit/loss.
+
+### Input
+
+A Portfolio pointer and a PortfolioValuation output pointer.
+
+### Output
+
+VALUATION_OK or a validation, state or overflow failure status.
+
+### Formulas
+
+Total market value = sum of holding market values.
+
+Total cost basis = sum of holding cost bases.
+
+Total unrealised P&L = total market value − total cost basis.
+
+### Algorithm
+
+1. Reject null pointers.
+2. Reject an uncreated portfolio.
+3. Reject a holding count exceeding portfolio capacity.
+4. Initialise local totals to zero.
+5. Calculate each active holding using holding_calculate_valuation.
+6. Propagate any holding calculation failure.
+7. Check available int64_t capacity before adding each value.
+8. Accumulate market value and cost basis.
+9. Calculate total unrealised P&L from the completed totals.
+10. Copy the results to the caller only after every check succeeds.
+
+### Assumptions and limitations
+
+- A created, empty portfolio produces zero totals.
+- Both accumulated totals must fit within int64_t.
+- Their difference fits because both totals are non-negative
+  and no greater than INT64_MAX.
+- Failure preserves the output object.
+- Portfolio data is not modified.
+- Fees, taxes, dividends and currency conversion are excluded.
+- Percentage returns and allocation are separate calculations.
+
+### Complexity
+
+Time: O(h), where h is the active holding count.
+Extra space: O(1).
+
+### Validation
+
+Automated tests cover empty portfolios, mixed gains and losses,
+zero market value, unchanged-price totals, invalid arguments,
+invalid counts, invalid holdings, multiplication overflow,
+exact accumulation boundaries and accumulation overflow.

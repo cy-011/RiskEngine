@@ -42,3 +42,68 @@ ValuationResult holding_calculate_valuation(
 
     return VALUATION_OK;
 }
+
+ValuationResult portfolio_calculate_valuation(
+    const Portfolio *portfolio,
+    PortfolioValuation *valuation
+)
+{
+    if (portfolio == NULL || valuation == NULL)
+    {
+        return VALUATION_INVALID_ARGUMENT;
+    }
+
+    if (!portfolio->is_created)
+    {
+        return VALUATION_NOT_CREATED;
+    }
+
+    // Prevent reading beyond the fixed-size holdings array.
+    if (portfolio->holding_count > PORTFOLIO_MAX_HOLDINGS)
+    {
+        return VALUATION_INVALID_PORTFOLIO;
+    }
+
+    PortfolioValuation calculated = {0};
+
+    for (size_t i = 0; i < portfolio->holding_count; i++)
+    {
+        HoldingValuation holding_value;
+
+        // Reuse holding validation and multiplication-overflow checks.
+        ValuationResult result = holding_calculate_valuation(
+            &portfolio->holdings[i],
+            &holding_value
+        );
+
+        if (result != VALUATION_OK)
+        {
+            return result;
+        }
+
+        // Check available room before adding each non-negative value.
+        if (holding_value.market_value_cents >
+                INT64_MAX - calculated.total_market_value_cents ||
+            holding_value.cost_basis_cents >
+                INT64_MAX - calculated.total_cost_basis_cents)
+        {
+            return VALUATION_OVERFLOW;
+        }
+
+        calculated.total_market_value_cents +=
+            holding_value.market_value_cents;
+
+        calculated.total_cost_basis_cents +=
+            holding_value.cost_basis_cents;
+    }
+
+    // Both totals are between zeroand INT64_MAX.
+    calculated.total_unrealised_pnl_cents =
+        calculated.total_market_value_cents -
+        calculated.total_cost_basis_cents;
+
+    // Commit the output only after every holding succeeds.
+    *valuation = calculated;
+
+    return VALUATION_OK;
+}
