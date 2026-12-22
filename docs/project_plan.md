@@ -215,12 +215,12 @@ Scope:
 
 #### Loading
 
-- [ ] Read and validate the format version and headers.
-- [ ] Parse quoted fields and escaped quotation marks.
-- [ ] Validate portfolio metadata and holding records.
-- [ ] Reject duplicate holdings and capacity overflow.
-- [ ] Handle missing, malformed and unreadable files.
-- [ ] Build loaded data separately before changing the active portfolio.
+- [x] Read and validate the format version and headers.
+- [x] Parse quoted fields and escaped quotation marks.
+- [x] Validate portfolio metadata and holding records.
+- [x] Reject duplicate holdings and capacity overflow.
+- [x] Handle missing, malformed and unreadable files.
+- [x] Build loaded data separately before changing the active portfolio.
 - [ ] Connect loading to the CLI.
 
 #### Verification
@@ -230,7 +230,7 @@ Scope:
 - [x] Test overwrite protection and file-open errors.
 - [x] Verify CLI save success, rejected paths and EOF.
 - [ ] Add automated CLI save coverage.
-- [ ] Test save/load round trips and malformed imports.
+- [x] Test save/load round trips and malformed imports.
 - [ ] Complete Milestone 7 review.
 
 ### Remaining of Phase 1

@@ -35,12 +35,15 @@ The first release, v0.1.0, has not yet been published.
 - Save portfolio source data to versioned CSV files.
 - Preserve commas and quotation marks in saved names.
 - Reject invalid source data and prevent overwriting existing files.
+- Load and validate CSV portfolios through the persistence API.
+- Preserve the active portfolio if loading fails.
+- Support quoted text, escaped quotes, embedded newlines and CRLF records.
 
 Portfolio data is held in memory and is lost when the application exits.
 
 ### Remaining Phase 1 features
 
-- Load and validate portfolios from CSV files.
+- Connect CSV loading to the CLI.
 - Complete testing, documentation and release verification.
 
 ## Core roadmap
@@ -170,7 +173,10 @@ Relative paths are resolved from the application's working directory.
 The parent folder must already exist.
 
 Existing files are never overwritten. Save to a different filename
-to create another snapshot. Loading is not implemented yet.
+to create another snapshot.
+
+Loading is implemented at the function level but is not yet available
+through the CLI.
 
 The CSV contains format metadata, portfolio metadata, a column header
 and one record per holding:
@@ -251,7 +257,7 @@ Five automated test programs run through make test:
 | tests/test_money.c | Exact cents conversion, supported formats, overflow boundaries, rejected formats and recovery |
 | tests/test_portfolio.c | Initialisation, creation, holding validation, duplicates, capacity and ticker lookup |
 | tests/test_valuation.c | Holding and portfolio values, arithmetic boundaries, overflow, percentage returns, allocation weights, zero denominators and output preservation |
-| tests/test_persistence.c | Exact saved CSV contents, escaping, empty portfolios, invalid data, overwrite protection and open errors |
+| tests/test_persistence.c | CSV saving, escaping, overwrite protection, loading round trips, malformed imports, field limits, capacity and preservation on failure |
 
 A shell integration test, tests/test_report.sh, runs the application
 through portfolio creation, holding entry and valuation reporting.
@@ -328,7 +334,8 @@ Additional CLI error-path and interaction tests remain planned.
 
 - Only one USD portfolio is supported.
 - Holdings use whole-share quantities and prices in whole cents.
-- Portfolios can be saved to CSV, but loading is not yet implemented.
+- CSV saving is available through the CLI; loading currently requires
+  calling the persistence API.
 - Prices are entered manually.
 - Valuation reports are not exported to disk.
 - CLI paths use a fixed-size input buffer and surrounding whitespace

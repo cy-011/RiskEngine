@@ -1275,3 +1275,80 @@ Prices remain integer cents. Derived valuations are not saved.
 
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 7 remains in progress.
+
+## Session 19 — CSV loading and parsing
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 7 — CSV persistence
+
+### Objectives and changes
+
+- Added CSV record storage and explicit parser states.
+- Parsed quoted fields, escaped quotes and embedded newlines.
+- Supported LF, CRLF and final records without a newline.
+- Added checked integer and category conversion.
+- Validated format version, metadata and column headers.
+- Reused holding validation for imported records.
+- Built loaded data in a temporary portfolio.
+- Replaced the destination only after parsing and closing succeeded.
+- Added loading tests and updated algorithm section 22.
+- Updated README and Milestone 7 progress.
+
+### Files created or modified
+
+- include/persistence.h
+- src/persistence.c
+- tests/test_persistence.c
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All seven C test programs and the CLI report test passed.
+
+Loading tests covered round trips, escaped text, embedded newlines,
+all categories, empty portfolios, CRLF, missing final newline,
+invalid arguments, missing files, malformed records, invalid values,
+duplicates, capacity and field-length limits.
+
+Failed loads preserved the existing portfolio.
+Actual stream read and close failures were not simulated.
+
+### Issues resolved
+
+- Corrected assignment and comparison operators.
+- Corrected fgetc spelling and category assignment.
+- Added the missing parsing-result check before destination replacement.
+- Corrected the holding-record success condition.
+- Matched lowercase portfolio metadata to the saved format.
+- Made intentional duplicate-fixture string concatenation explicit.
+
+### Concepts learned
+
+- State-machine parsing
+- Bounded field storage
+- Strict integer conversion
+- Syntax validation versus portfolio-data validation
+- Temporary-state loading and replacement on success
+- Round-trip, malformed-input and boundary testing
+
+### Financial concepts
+
+Loaded prices remain exact integer cents.
+Derived valuations are recalculated rather than stored in CSV.
+
+### Remaining work
+
+- CLI loading with replacement confirmation
+- Automated CLI persistence coverage
+- Final Milestone 7 review
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 7 remains in progress.
+CLI menu option 9 still exits.

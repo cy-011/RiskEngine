@@ -1,7 +1,7 @@
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
-#include <limits.h>/
+#include <limits.h>
 
 #include "persistence.h"
 
@@ -36,7 +36,7 @@ static bool csv_append_character(
 )
 {
     // Embedded null bytes are outside the supported text format.
-    if (ch = '\0' ||
+    if (ch == '\0' ||
         field_index >= CSV_MAX_FIELDS ||
         *length >= CSV_FIELD_CAPACITY - 1)
     {
@@ -63,9 +63,9 @@ static CsvRecordResult read_csv_record(FILE *file, CsvRecord *record)
 
     while (true)
     {
-        int ch = fgetsc(file);
+        int ch = fgetc(file);
 
-        if (ch = EOF)
+        if (ch == EOF)
         {
             if (ferror(file))
             {
@@ -227,15 +227,15 @@ static bool parse_csv_category(
 {
     if (strcmp(text, "EQUITY") == 0)
     {
-        *category == ASSET_EQUITY;
+        *category = ASSET_EQUITY;
     }
     else if (strcmp(text, "ETF") == 0)
     {
-        *category == ASSET_ETF;
+        *category = ASSET_ETF;
     }
     else if (strcmp(text, "OTHER") == 0)
     {
-        *category == ASSET_OTHER;
+        *category = ASSET_OTHER;
     }
     else
     {
@@ -497,6 +497,165 @@ PersistenceResult portfolio_save_csv(
         remove(path);
         return PERSISTENCE_WRITE_ERROR;
     }
+
+    return PERSISTENCE_OK;
+}
+
+// Required records cannot be missing or malformed.
+static PersistenceResult read_required_csv_record(
+    FILE *file,
+    CsvRecord *record
+)
+{
+    CsvRecordResult result = read_csv_record(file, record);
+
+    if (result == CSV_RECORD_READ_ERROR)
+    {
+        return PERSISTENCE_READ_ERROR;
+    }
+
+    if (result != CSV_RECORD_OK)
+    {
+        return PERSISTENCE_FORMAT_ERROR;
+    }
+
+    return PERSISTENCE_OK;
+}
+
+// Decode the file into a temp initialised portfolio.
+static PersistenceResult read_portfolio_csv(
+    FILE *file,
+    Portfolio *loaded
+)
+{
+    CsvRecord record;
+    PersistenceResult result = read_required_csv_record(file, &record);
+
+    if (result != PERSISTENCE_OK)
+    {
+        return result;
+    }
+
+    // Accept only the format version currently implemted.
+    if (record.field_count != 2 ||
+        strcmp(record.fields[0], "RiskEngine") != 0 ||
+        strcmp(record.fields[1], "1") != 0)
+    {
+        return PERSISTENCE_FORMAT_ERROR;
+    }
+
+    result = read_required_csv_record(file, &record);
+
+    if (result != PERSISTENCE_OK)
+    {
+        return result;
+    }
+
+    // Portfolio metadata contains record type, name and currency
+    if (record.field_count != 3 ||
+        strcmp(record.fields[0], "portfolio") != 0 ||
+        strcmp(record.fields[2], "USD") != 0)
+    {
+        return PERSISTENCE_FORMAT_ERROR;
+    }
+
+    if (portfolio_create(loaded, record.fields[1]) != PORTFOLIO_OK)
+    {
+        return PERSISTENCE_INVALID_DATA;
+    }
+
+    result = read_required_csv_record(file, &record);
+
+    if (result != PERSISTENCE_OK)
+    {
+        return result;
+    }
+
+    const char *expected_headers[] = {
+        "ticker",
+        "name",
+        "category",
+        "quantity",
+        "average_purchase_price_cents",
+        "current_price_cents"
+    };
+
+    if (record.field_count != CSV_MAX_FIELDS)
+    {
+        return PERSISTENCE_FORMAT_ERROR;
+    }
+
+    // Require documented column names and order.
+    for (size_t i = 0; i < CSV_MAX_FIELDS; i++)
+    {
+        if (strcmp(record.fields[i], expected_headers[i]) != 0)
+        {
+            return PERSISTENCE_FORMAT_ERROR;
+        }
+    }
+
+    while (true)
+    {
+        CsvRecordResult record_result = read_csv_record(file, &record);
+
+        if (record_result == CSV_RECORD_END)
+        {
+            return PERSISTENCE_OK;
+        }
+
+        if (record_result == CSV_RECORD_READ_ERROR)
+        {
+            return PERSISTENCE_READ_ERROR;
+        }
+
+        if (record_result != CSV_RECORD_OK)
+        {
+            return PERSISTENCE_FORMAT_ERROR;
+        }
+
+        result = add_csv_holding(loaded, &record);
+        if (result != PERSISTENCE_OK)
+        {
+            return result;
+        }
+    }
+}
+
+PersistenceResult portfolio_load_csv(
+    Portfolio *portfolio,
+    const char *path
+)
+{
+    if (portfolio == NULL || path == NULL || path[0] == '\0')
+    {
+        return PERSISTENCE_INVALID_ARGUMENT;
+    }
+
+    FILE *file = fopen(path, "r");
+
+    if (file == NULL)
+    {
+        return PERSISTENCE_OPEN_ERROR;
+    }
+
+    Portfolio loaded;
+    portfolio_init(&loaded);
+
+    PersistenceResult result = read_portfolio_csv(file, &loaded);
+
+    int close_result = fclose(file);
+
+    if (result != PERSISTENCE_OK)
+    {
+        return result;
+    }
+
+    if (close_result == EOF)
+    {
+        return PERSISTENCE_READ_ERROR;
+    }
+
+    *portfolio = loaded;
 
     return PERSISTENCE_OK;
 }

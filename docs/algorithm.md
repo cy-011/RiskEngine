@@ -1034,3 +1034,73 @@ Manual CLI checks cover successful saving, existing destinations,
 empty path input, missing directories and EOF.
 
 Storage write and close failures have not been simulated.
+
+## 22. CSV loading
+
+### Objective
+
+Load a complete, validated portfolio without changing active data
+when parsing, validation or file operations fail.
+
+### Input
+
+A destination Portfolio pointer and a source path.
+
+### Output
+
+PERSISTENCE_OK or an argument, open, read, format or data error.
+
+### Algorithm
+
+1. Reject null arguments and an empty path.
+2. Open the source for reading.
+3. Initialise a temporary portfolio.
+4. Read and validate the format identifier and version.
+5. Read portfolio metadata, require USD and validate the name.
+6. Require the six documented column headers in order.
+7. Read each holding record using the CSV state machine.
+8. Convert numeric fields using checked integer arithmetic.
+9. Validate categories, text lengths and quantity range.
+10. Add holdings using existing portfolio validation.
+11. Reject duplicates and capacity overflow.
+12. Close the input stream.
+13. Replace the destination only if all operations succeeded.
+
+### CSV parsing states
+
+- FIELD_START: beginning a field.
+- UNQUOTED_FIELD: reading unquoted text.
+- QUOTED_FIELD: commas and line breaks belong to the field.
+- AFTER_QUOTE: accept an escaped quote, delimiter or record ending.
+
+### Assumptions and limitations
+
+- Format version 1 and USD are supported.
+- Records contain at most six fields.
+- Decoded fields support up to 127 bytes plus the null terminator.
+- Portfolio and asset text must also satisfy their smaller limits.
+- LF and CRLF record endings are accepted.
+- A complete final record does not require a newline.
+- Standalone CR outside quotes and embedded null bytes are rejected.
+- Blank records are rejected.
+- Numeric fields contain decimal digits only.
+- Imported tickers are uppercased and names are trimmed.
+- A successful load replaces the destination portfolio.
+- The CLI is not yet connected to loading.
+
+### Complexity
+
+Time: O(b + h²), where b is the input size and h is the holding count.
+Duplicate validation scans previously added holdings.
+
+Extra space: O(H + F), for the temporary portfolio and fixed record
+buffer. Portfolio capacity and field storage are fixed.
+
+### Validation
+
+Tests cover save/load round trips, quoted commas, escaped quotes,
+embedded newlines, categories, empty portfolios, CRLF, final records
+without newlines, malformed files, invalid numeric data, duplicates,
+capacity, field limits and preservation of active data on failure.
+
+Actual stream read and close failures have not been simulated.
