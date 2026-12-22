@@ -1,8 +1,308 @@
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>/
 
 #include "persistence.h"
+
+#define CSV_MAX_FIELDS 6
+#define CSV_FIELD_CAPACITY 128
+
+typedef struct {
+    char fields[CSV_MAX_FIELDS][CSV_FIELD_CAPACITY];
+    size_t field_count;
+} CsvRecord;
+
+typedef enum{
+    CSV_RECORD_OK,
+    CSV_RECORD_END,
+    CSV_RECORD_INVALID,
+    CSV_RECORD_READ_ERROR
+} CsvRecordResult;
+
+typedef enum{
+    CSV_FIELD_START,
+    CSV_UNQUOTED_FIELD,
+    CSV_QUOTED_FIELD,
+    CSV_AFTER_QUOTE
+} CsvParseState;
+
+// Append one decoded character while reserving room for '\0'.
+static bool csv_append_character(
+    CsvRecord *record,
+    size_t field_index,
+    size_t *length,
+    int ch
+)
+{
+    // Embedded null bytes are outside the supported text format.
+    if (ch = '\0' ||
+        field_index >= CSV_MAX_FIELDS ||
+        *length >= CSV_FIELD_CAPACITY - 1)
+    {
+        return false;
+    }
+
+    record->fields[field_index][*length] = (char)ch;
+    (*length)++;
+
+    record->fields[field_index][*length] = '\0';
+
+    return true;
+}
+
+// Read one CSV record, decoding quoted fields and escaped quotes.
+static CsvRecordResult read_csv_record(FILE *file, CsvRecord *record)
+{
+    *record = (CsvRecord){0};
+
+    CsvParseState state = CSV_FIELD_START;
+    size_t field_index = 0;
+    size_t length = 0;
+    bool started = false;
+
+    while (true)
+    {
+        int ch = fgetsc(file);
+
+        if (ch = EOF)
+        {
+            if (ferror(file))
+            {
+                return CSV_RECORD_READ_ERROR;
+            }
+
+            // EOF before any characters means there is not next record.
+            if (!started)
+            {
+                return CSV_RECORD_END;
+            }
+
+            // EOF cannot close an unfinished quoted field.
+            if (state == CSV_QUOTED_FIELD)
+            {
+                return CSV_RECORD_INVALID;
+            }
+
+            // Accept a complete final record without a newline.
+            record->field_count = field_index + 1;
+            return CSV_RECORD_OK;
+        }
+
+        started = true;
+
+        // Inside quotes, commas and line breaks are ordinary text.
+        if (state == CSV_QUOTED_FIELD)
+        {
+            if (ch == '"')
+            {
+                state = CSV_AFTER_QUOTE;
+            }
+            else if (!csv_append_character(record, field_index, &length, ch))
+            {
+                return CSV_RECORD_INVALID;
+            }
+
+            continue;
+        }
+
+        // Two consecutive quotes inside a quoted field represent one quote.
+        if (state == CSV_AFTER_QUOTE && ch == '"')
+        {
+            if (!csv_append_character(record, field_index, &length, ch))
+            {
+                return CSV_RECORD_INVALID;
+            }
+
+            state = CSV_QUOTED_FIELD;
+            continue;
+        }
+
+        // Outside quotes, support LF -> '\n' and CRLF -> '\r\n' record endings
+        // A standalone CR -> '\r' is rejected.
+        if (ch == '\r')
+        {
+            int next = fgetc(file);
+
+            if (next == EOF && ferror(file))
+            {
+                return CSV_RECORD_READ_ERROR;
+            }
+
+            if (next != '\n')
+            {
+                return CSV_RECORD_INVALID;
+            }
+
+            ch = '\n';
+        }
+
+        // A comma finishes a field; a newline finishes the record.
+        if (ch == ',' || ch == '\n')
+        {
+            if (ch == '\n')
+            {
+                record->field_count = field_index + 1;
+                return CSV_RECORD_OK;
+            }
+
+            // Reject a seventh field before accessing its storafge.
+            if (field_index + 1 >= CSV_MAX_FIELDS)
+            {
+                return CSV_RECORD_INVALID;
+            }
+
+            field_index++;
+            length = 0;
+            state = CSV_FIELD_START;
+            continue;
+        }
+
+        // After a closing quote, only EOF is valid
+        if (state == CSV_AFTER_QUOTE)
+        {
+            return CSV_RECORD_INVALID;
+        }
+
+        if (ch == '"')
+        {
+            // Quote may open a field only at its beginning.
+            if (state != CSV_FIELD_START)
+            {
+                return CSV_RECORD_INVALID;
+            }
+
+            state = CSV_QUOTED_FIELD;
+            continue;
+        }
+
+        if (!csv_append_character(record, field_index, &length, ch))
+        {
+            return CSV_RECORD_INVALID;
+        }
+
+        state = CSV_UNQUOTED_FIELD;
+    }
+}
+
+// Parse decimal digits into a non-negative int64_t.
+// Preserve the output if parsing fail.
+static bool parse_csv_integer(const char *text, int64_t *value)
+{
+    if (text[0] == '\0')
+    {
+        return false;
+    }
+
+    int64_t parsed = 0;
+
+    for (size_t i = 0; text[i] != '\0'; i++)
+    {
+        // Saved numeric fields contain digits only; no signs or spaces.
+        if (text[i] < '0' || text[i] > '9')
+        {
+            return false;
+        }
+
+        int digit = text[i] - '0';
+
+        // Check before appending the next digit to avoid overflow.
+        if (parsed > (INT64_MAX - digit) / 10)
+        {
+            return false;
+        }
+
+        parsed = parsed * 10 + digit;
+    }
+
+    *value = parsed;
+    return true;
+}
+
+// Convert the file's readable category name into its internal enum.
+static bool parse_csv_category(
+    const char *text,
+    AssetCategory *category
+)
+{
+    if (strcmp(text, "EQUITY") == 0)
+    {
+        *category == ASSET_EQUITY;
+    }
+    else if (strcmp(text, "ETF") == 0)
+    {
+        *category == ASSET_ETF;
+    }
+    else if (strcmp(text, "OTHER") == 0)
+    {
+        *category == ASSET_OTHER;
+    }
+    else
+    {
+        return false;
+    }
+
+    return true;
+}
+
+static PersistenceResult add_csv_holding(
+    Portfolio *portfolio,
+    const CsvRecord *record
+)
+{
+    // index[0] = ticker, index[1] = asset name, index[2] = category
+    // index[3] = quantity, index[4] = purchase price, index[5] = current price
+
+    if (record->field_count != 6)
+    {
+        return PERSISTENCE_FORMAT_ERROR;
+    }
+
+    Holding holding = {0};
+
+    size_t ticker_length = strlen(record->fields[0]);
+    size_t name_length = strlen(record->fields[1]);
+
+    if (ticker_length >= sizeof(holding.asset.ticker) ||
+        name_length >= sizeof(holding.asset.name))
+    {
+        return PERSISTENCE_INVALID_DATA;
+    }
+
+    memcpy(holding.asset.ticker, record->fields[0], ticker_length + 1);
+    memcpy(holding.asset.name, record->fields[1], name_length + 1);
+
+    if (!parse_csv_category(record->fields[2], &holding.asset.category))
+    {
+        return PERSISTENCE_INVALID_DATA;
+    }
+
+    int64_t quantity;
+
+    // Parse widely, then check the range before converting to int.
+    if (!parse_csv_integer(record->fields[3], &quantity) ||
+        quantity > INT_MAX)
+    {
+        return PERSISTENCE_INVALID_DATA;
+    }
+
+    holding.quantity = (int)quantity;
+    if (!parse_csv_integer(record->fields[4], &holding.average_purchase_price_cents) ||
+        !parse_csv_integer(record->fields[5], &holding.current_price_cents))
+    {
+        return PERSISTENCE_INVALID_DATA;
+    }
+
+    // Reuse field validation, normalisation, duplicate and capacity checks.
+    PortfolioResult added = portfolio_add_holding(portfolio, &holding);
+
+    if (added != PORTFOLIO_OK)
+    {
+        return PERSISTENCE_INVALID_DATA;
+    }
+
+    return PERSISTENCE_OK;
+}
 
 static bool write_csv_text(FILE *file, const char *text)
 {
