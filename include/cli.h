@@ -27,4 +27,7 @@ InputResult cli_remove_holding(Portfolio *portfolio);
 // Display calculated holding values, allocation and portfolio totals.
 void cli_display_valuation(const Portfolio *portfolio);
 
+// Prompt for a new CSV destination and display the save result.
+InputResult cli_save_portfolio(const Portfolio *portfolio);
+
 #endif

@@ -3,6 +3,7 @@
 
 #include "cli.h"
 #include "valuation.h"
+#include "persistence.h"
 
 // Collect holding fields without modiying the portfolio.
 static InputResult read_holding(Holding *holding)
@@ -701,4 +702,67 @@ void cli_display_valuation(const Portfolio *portfolio)
     {
         printf("Unrealised return: N/A (invalid inputs)\n");
     }
+}
+
+InputResult cli_save_portfolio(const Portfolio *portfolio)
+{
+    if (portfolio == NULL)
+    {
+        printf("Portfolio is unavailable.\n");
+        return INPUT_INVALID;
+    }
+
+    if (!portfolio->is_created)
+    {
+        printf("Create a portfolio first.\n");
+        return INPUT_OK;
+    }
+
+    char path[128];
+
+    printf("Enter a new file path. Existing files will not be overwritten.\n");
+
+    InputResult result =
+        read_string("CSV destination: ", path, sizeof(path));
+
+    if (result == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (result == INPUT_INVALID)
+    {
+        printf("Invalid path input. Portfolio was not saved.\n");
+        return INPUT_INVALID;
+    }
+
+    PersistenceResult saved = portfolio_save_csv(portfolio, path);
+
+    switch (saved)
+    {
+        case PERSISTENCE_OK:
+            printf("Portfolio saved to: %s\n", path);
+            break;
+
+        case PERSISTENCE_OPEN_ERROR:
+            printf("Could not create the file. Check that folder "
+                   "exists, the path is writable and the file "
+                   "does not already exist.\n");
+            break;
+
+        case PERSISTENCE_INVALID_DATA:
+            printf("Portfolio contains invalid data and was not saved.\n");
+            break;
+
+        case PERSISTENCE_WRITE_ERROR:
+            printf("Saving failed while writing or closing the file. "
+                   "An incomplete file may remain.\n");
+            break;
+
+        default:
+            printf("Portfolio could not be saved.\n");
+            break;
+    }
+
+    return INPUT_OK;
 }

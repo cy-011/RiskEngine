@@ -32,12 +32,15 @@ The first release, v0.1.0, has not yet been published.
 - Show unrealised returns and allocation percentages.
 - Display N/A for undefined ratios and report valuation overflow.
 - Display complete holding details alongside calculated valuation results.
+- Save portfolio source data to versioned CSV files.
+- Preserve commas and quotation marks in saved names.
+- Reject invalid source data and prevent overwriting existing files.
 
 Portfolio data is held in memory and is lost when the application exits.
 
 ### Remaining Phase 1 features
 
-- Save and load portfolio data using CSV.
+- Load and validate portfolios from CSV files.
 - Complete testing, documentation and release verification.
 
 ## Core roadmap
@@ -97,7 +100,8 @@ The current menu provides:
 5. Update Holding
 6. Remove Holding
 7. Portfolio Valuation
-8. Exit
+8. Save Portfolio
+9. Exit
 ```
 
 Create a portfolio before adding holdings.
@@ -158,6 +162,31 @@ Searches for AAPL, aapl and AaPl identify the same holding.
 - Rejected additions do not store partial holdings.
 - Duplicate checking currently occurs after all fields are entered.
 - Ctrl + D at an empty input prompt exits cleanly.
+
+### Saving a portfolio
+
+Select 8 and enter a new destination, such as build/portfolio.csv.
+Relative paths are resolved from the application's working directory.
+The parent folder must already exist.
+
+Existing files are never overwritten. Save to a different filename
+to create another snapshot. Loading is not implemented yet.
+
+The CSV contains format metadata, portfolio metadata, a column header
+and one record per holding:
+
+```csv
+RiskEngine,1
+portfolio,"Main",USD
+ticker,name,category,quantity,average_purchase_price_cents,current_price_cents
+"AAPL","Apple",EQUITY,10,15000,16500
+```
+
+Prices are integer cents. Text fields are quoted, and quotation marks
+inside text are doubled. Derived valuations are not stored.
+
+A write or close failure triggers an attempt to remove the incomplete
+file. Cleanup can fail, so an unsuccessful save may leave a partial file.
 
 ## Data model and validation
 
@@ -222,12 +251,13 @@ Five automated test programs run through make test:
 | tests/test_money.c | Exact cents conversion, supported formats, overflow boundaries, rejected formats and recovery |
 | tests/test_portfolio.c | Initialisation, creation, holding validation, duplicates, capacity and ticker lookup |
 | tests/test_valuation.c | Holding and portfolio values, arithmetic boundaries, overflow, percentage returns, allocation weights, zero denominators and output preservation |
+| tests/test_persistence.c | Exact saved CSV contents, escaping, empty portfolios, invalid data, overwrite protection and open errors |
 
 A shell integration test, tests/test_report.sh, runs the application
 through portfolio creation, holding entry and valuation reporting.
 It checks expected report fields, monetary values and percentages.
 
-make test runs all six C test programs and this CLI report test.
+make test runs all seven C test programs and the CLI report test.
 The integration test requires a POSIX shell and grep.
 
 Tests also check preservation of previous values on rejected input,
@@ -256,6 +286,10 @@ Verify these behaviours with make run:
 - Small losses retain their sign and two-decimal formatting.
 - Empty and zero-valued portfolios display appropriate N/A ratios.
 - Overflow displays an error instead of financial results.
+- Saving creates a correctly formatted CSV without changing the portfolio.
+- Saving to an existing destination is rejected.
+- Empty paths and missing directories produce errors.
+- EOF at the save-path prompt exits cleanly.
 
 CLI interaction and output formatting have been checked manually.
 The main successful report flow has automated integration coverage.
@@ -277,6 +311,7 @@ Additional CLI error-path and interaction tests remain planned.
 | src/input.c | Reusable input readers |
 | src/portfolio.c | Portfolio operations and validation |
 | src/valuation.c | Financial calculations and arithmetic validation |
+| src/persistence.c | CSV file storage and save-time validation |
 | include/ | Public declarations and data structures |
 | tests/ | Automated C test sources |
 | docs/ | Project plan, algorithms and development log |
@@ -293,9 +328,11 @@ Additional CLI error-path and interaction tests remain planned.
 
 - Only one USD portfolio is supported.
 - Holdings use whole-share quantities and prices in whole cents.
-- Data is not persisted between runs.
+- Portfolios can be saved to CSV, but loading is not yet implemented.
 - Prices are entered manually.
-- Portfolio data and valuation reports are not yet saved to disk.
+- Valuation reports are not exported to disk.
+- CLI paths use a fixed-size input buffer and surrounding whitespace
+  is trimmed.
 - Percentage returns describe unrealised gain or loss against current
   holdings' cost basis, not annualised or historical performance.
 - Ratios use double precision and may contain small rounding differences.

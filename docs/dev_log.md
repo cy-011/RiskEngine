@@ -1149,3 +1149,129 @@ Begin Milestone 7 — CSV persistence.
 ### Release status
 
 Unreleased. Phase 1 targets v0.1.0.
+
+## Session 17 — CSV format and saving backend
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 7 — CSV persistence
+
+### Objectives and changes
+
+- Defined a versioned CSV format with portfolio metadata and holdings.
+- Added a separate persistence module.
+- Stored prices as integer cents and categories as readable text.
+- Quoted text fields and escaped embedded quotation marks.
+- Validated portfolio data before creating a file.
+- Used exclusive creation to prevent overwriting existing files.
+- Checked writing and closing results.
+- Attempted cleanup of incomplete files after write failure.
+- Added persistence tests using an isolated temporary directory.
+
+### Files created or modified
+
+- include/persistence.h
+- src/persistence.c
+- tests/test_persistence.c
+- Makefile
+
+### Tests completed
+
+All seven C test programs and the CLI report test passed.
+
+Persistence tests covered exact CSV contents, commas and quotes,
+source-data preservation, overwrite protection, empty portfolios,
+invalid arguments, invalid portfolio and holding data, and open errors.
+
+Storage write and close failures were not simulated.
+
+### Issues resolved
+
+- Corrected the writer call to use write_portfolio_csv.
+- Corrected the spelling of fclose.
+- Returned true after successful save-time validation.
+- Corrected the CSV header separator between name and category.
+
+### Concepts learned
+
+- FILE pointers, paths and file modes
+- Exclusive file creation with wx
+- CSV quoting and escaping
+- Buffered output and close-time errors
+- Reusing validation before saving
+- Temporary directories for isolated file tests
+
+### Session outcome
+
+The tested backend was committed and pushed as checkpoint 7243cf0.
+CLI saving was deferred; menu option 8 still exited.
+This documentation entry was added at the start of Session 18.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 7 remains in progress.
+
+## Session 18 — CSV saving through the CLI
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 7 — CSV persistence
+
+### Objectives and changes
+
+- Connected CSV saving to the CLI.
+- Added destination-path input and save-result messages.
+- Changed Exit to menu option 9.
+- Updated the report integration test for the new exit option.
+- Added the deferred Session 17 development log.
+- Organised the Milestone 7 checklist.
+- Documented the CSV format and algorithm section 21.
+- Updated README usage, limitations and test coverage.
+
+### Files created or modified
+
+- include/cli.h
+- src/cli.c
+- src/main.c
+- tests/test_report.sh
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All seven C test programs and the CLI report test passed.
+
+Manual checks verified creation of a CSV file, correct saved contents,
+rejection of an existing destination, empty path input, missing
+directories and EOF at the destination prompt.
+
+### Concepts learned
+
+- Connecting file operations to the CLI
+- Relative destination paths
+- Exclusive creation and overwrite protection
+- Reporting persistence errors
+- Keeping integration-test inputs aligned with menu changes
+
+### Financial concepts
+
+CSV files store portfolio metadata and holding source data.
+Prices remain integer cents. Derived valuations are not saved.
+
+### Remaining work
+
+- CSV loading and format validation
+- Safe replacement of active data after successful loading
+- Round-trip and malformed-file tests
+- Automated CLI save coverage
+- Final Milestone 7 review
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 7 remains in progress.

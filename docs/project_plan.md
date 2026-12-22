@@ -199,9 +199,42 @@ Scope:
 - [x] Add an automated CLI report integration test.
 - [x] Complete Milestone 6 review.
 
+### Milestone 7 — CSV persistence
+
+#### Format and saving
+
+- [x] Define a versioned CSV format.
+- [x] Store portfolio metadata and holding source data.
+- [x] Quote text fields and escape embedded quotation marks.
+- [x] Validate portfolio data before creating a file.
+- [x] Save created portfolios, including empty portfolios.
+- [x] Prevent overwriting existing files.
+- [x] Check write and close results.
+- [x] Attempt removal of incomplete files after write failure.
+- [x] Connect saving to the CLI.
+
+#### Loading
+
+- [ ] Read and validate the format version and headers.
+- [ ] Parse quoted fields and escaped quotation marks.
+- [ ] Validate portfolio metadata and holding records.
+- [ ] Reject duplicate holdings and capacity overflow.
+- [ ] Handle missing, malformed and unreadable files.
+- [ ] Build loaded data separately before changing the active portfolio.
+- [ ] Connect loading to the CLI.
+
+#### Verification
+
+- [x] Test exact saved contents and CSV escaping.
+- [x] Test empty portfolios and invalid source data.
+- [x] Test overwrite protection and file-open errors.
+- [x] Verify CLI save success, rejected paths and EOF.
+- [ ] Add automated CLI save coverage.
+- [ ] Test save/load round trips and malformed imports.
+- [ ] Complete Milestone 7 review.
+
 ### Remaining of Phase 1
 
-- [ ] Milestone 7 - CSV persistence
 - [ ] Milestone 8 - Testing
 - [ ] Milestone 9 - Refractoring and documentation
 - [ ] Milestone 10 - Phase 1 release

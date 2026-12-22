@@ -117,10 +117,11 @@ Repeat the menu until the user selects Exit or input ends.
 10. Choice 5 calls cli_update_holding.
 11. Choice 6 calls cli_remove_holding.
 12. Choice 7 calls cli_display_valuation.
-13. Choice 8 exits.
-14. Unsupported choices display an error.
-15. If a CLI action returns INPUT_END, exit cleanly.
-16. Otherwise, display the menu again.
+13. Choice 8 calls cli_save_portfolio.
+14. Choice 9 exits.
+15. Unsupported choices display an error.
+16. If a CLI action returns INPUT_END, exit cleanly.
+17. Otherwise, display the menu again.
 
 ## 4. Decimal input validation
   
@@ -950,3 +951,86 @@ allocation and the portfolio totals heading.
 
 The Makefile builds the application before running the integration test.
 Additional CLI scenarios remain planned for the testing milestone.
+
+## 21. CSV saving
+
+### Objective
+
+Save portfolio source data without modifying the portfolio or
+overwriting an existing file.
+
+### Input
+
+A Portfolio pointer and a destination path.
+
+### Output
+
+PERSISTENCE_OK or an argument, state, validation, open or write error.
+
+### File format
+
+1. Format identifier and version: RiskEngine,1.
+2. Portfolio record containing the quoted name and USD currency.
+3. Holding column headers.
+4. One record per active holding.
+
+Holdings store ticker, name, category, quantity, average purchase
+price in cents and current price in cents.
+
+Text fields are quoted. Embedded quotation marks are doubled.
+Categories use EQUITY, ETF or OTHER. Derived valuations are not saved.
+
+### Algorithm
+
+1. Reject null arguments and an empty path.
+2. Reject an uncreated portfolio.
+3. Check currency, holding count and string termination.
+4. Rebuild a temporary portfolio using existing validation functions.
+5. Reject duplicates, invalid fields or non-canonical stored text.
+6. Open the destination using wx to prevent overwriting.
+7. Write format metadata, portfolio metadata and column headers.
+8. Write each holding, escaping text fields.
+9. Close the stream and check for buffered-write failures.
+10. On write or close failure, attempt to remove the incomplete file.
+11. Return the operation status.
+
+### CLI workflow
+
+1. Require a created portfolio.
+2. Read and trim the destination path.
+3. Propagate EOF or reject invalid input without saving.
+4. Call portfolio_save_csv.
+5. Display the result and return to the menu.
+
+### Assumptions and limitations
+
+- The parent directory must already exist.
+- Existing files are never overwritten.
+- Relative paths use the application's working directory.
+- Empty portfolios can be saved.
+- Saved prices are exact integer cents.
+- Saving does not require successful valuation calculations.
+- CLI path input uses the existing fixed-size string reader.
+- Write-failure cleanup can fail and leave an incomplete file.
+- Successful closing does not guarantee durability after power loss.
+- Loading is not yet implemented.
+
+### Complexity
+
+Time: O(h²), because validation checks each holding against previously
+validated holdings for duplicate tickers. CSV writing itself is O(h)
+with bounded field lengths.
+
+Extra space: O(H), where H is the allocated portfolio capacity,
+because validation builds a temporary portfolio. H is fixed at 100.
+
+### Validation
+
+Automated tests cover exact contents, commas and quotes, empty
+portfolios, invalid arguments and data, overwrite protection,
+open errors and preservation of source data.
+
+Manual CLI checks cover successful saving, existing destinations,
+empty path input, missing directories and EOF.
+
+Storage write and close failures have not been simulated.
