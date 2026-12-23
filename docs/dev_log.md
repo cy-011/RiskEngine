@@ -1352,3 +1352,81 @@ Derived valuations are recalculated rather than stored in CSV.
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 7 remains in progress.
 CLI menu option 9 still exits.
+
+## Session 20 — CLI loading and replacement confirmation
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 7 — CSV persistence
+
+### Objectives and changes
+
+- Connected CSV loading to the CLI.
+- Loaded source files into local storage before replacement.
+- Required confirmation before replacing an active portfolio.
+- Preserved active data on failure, cancellation, invalid confirmation
+  and EOF.
+- Changed Exit to menu option 10.
+- Updated the report integration test's exit choice.
+- Added automated CLI persistence coverage.
+- Updated README, project progress and algorithm sections 3, 22 and 23.
+
+### Files created or modified
+
+- include/cli.h
+- src/cli.c
+- src/main.c
+- tests/test_report.sh
+- tests/test_cli_persistence.sh
+- Makefile
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Tests completed
+
+All seven C test programs and both CLI integration scripts passed.
+
+Automated CLI checks covered saving, overwrite rejection, loading in
+a new process, replacement cancellation and confirmed replacement.
+
+Manual checks covered loaded holdings and valuation, missing files,
+invalid confirmation, preservation of active data and EOF at the
+replacement prompt.
+
+### Concepts learned
+
+- Separating file validation from user confirmation
+- Delaying active-state replacement until approval
+- Cross-process persistence testing
+- Isolating generated files in temporary directories
+- Keeping scripted menu inputs aligned with application changes
+
+### Financial concepts
+
+Loading restores portfolio source data.
+Valuations are recalculated from the imported holdings and prices.
+Changes are not autosaved before replacement.
+
+### Milestone review
+
+Versioned CSV saving and loading, validation, overwrite protection
+and confirmed CLI replacement are implemented.
+
+All seven C test programs, both CLI integration scripts and manual
+persistence checks passed.
+
+Milestone 7 — CSV persistence completed.
+Simulated stream failures and additional CLI error-path coverage
+remain testing improvements.
+
+### Next steps
+
+Begin Milestone 8 — Testing and coverage review.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
+Milestone 7 remains in progress.

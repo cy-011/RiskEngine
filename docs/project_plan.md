@@ -221,7 +221,7 @@ Scope:
 - [x] Reject duplicate holdings and capacity overflow.
 - [x] Handle missing, malformed and unreadable files.
 - [x] Build loaded data separately before changing the active portfolio.
-- [ ] Connect loading to the CLI.
+- [x] Connect loading to the CLI.
 
 #### Verification
 
@@ -229,9 +229,11 @@ Scope:
 - [x] Test empty portfolios and invalid source data.
 - [x] Test overwrite protection and file-open errors.
 - [x] Verify CLI save success, rejected paths and EOF.
-- [ ] Add automated CLI save coverage.
+- [x] Add automated CLI save coverage.
 - [x] Test save/load round trips and malformed imports.
-- [ ] Complete Milestone 7 review.
+- [x] Test CLI loading, replacement confirmation and cancellation.
+- [x] Verify invalid confirmation, missing files and EOF manually.
+- [x] Complete Milestone 7 review.
 
 ### Remaining of Phase 1
 

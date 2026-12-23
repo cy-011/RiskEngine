@@ -35,15 +35,16 @@ The first release, v0.1.0, has not yet been published.
 - Save portfolio source data to versioned CSV files.
 - Preserve commas and quotation marks in saved names.
 - Reject invalid source data and prevent overwriting existing files.
-- Load and validate CSV portfolios through the persistence API.
+- Load and validate CSV portfolios through the CLI.
+- Require confirmation before replacing an existing portfolio.
 - Preserve the active portfolio if loading fails.
 - Support quoted text, escaped quotes, embedded newlines and CRLF records.
 
-Portfolio data is held in memory and is lost when the application exits.
+Active data is held in memory. Save changes to CSV before exiting;
+saved portfolios can be loaded in a later run.
 
 ### Remaining Phase 1 features
 
-- Connect CSV loading to the CLI.
 - Complete testing, documentation and release verification.
 
 ## Core roadmap
@@ -104,7 +105,8 @@ The current menu provides:
 6. Remove Holding
 7. Portfolio Valuation
 8. Save Portfolio
-9. Exit
+9. Load Portfolio
+10. Exit
 ```
 
 Create a portfolio before adding holdings.
@@ -175,8 +177,12 @@ The parent folder must already exist.
 Existing files are never overwritten. Save to a different filename
 to create another snapshot.
 
-Loading is implemented at the function level but is not yet available
-through the CLI.
+Select 9 to load a saved portfolio. The file is fully validated before
+any active data is replaced. If a portfolio already exists, enter 1
+to confirm replacement; other integers cancel.
+
+Invalid files, cancelled replacement, invalid confirmation and EOF
+leave the active portfolio unchanged.
 
 The CSV contains format metadata, portfolio metadata, a column header
 and one record per holding:
@@ -263,7 +269,12 @@ A shell integration test, tests/test_report.sh, runs the application
 through portfolio creation, holding entry and valuation reporting.
 It checks expected report fields, monetary values and percentages.
 
-make test runs all seven C test programs and the CLI report test.
+make test runs all seven C test programs and two CLI integration scripts.
+
+tests/test_cli_persistence.sh checks saving, overwrite rejection,
+loading in a new process, replacement cancellation and confirmed
+replacement using isolated temporary files.
+
 The integration test requires a POSIX shell and grep.
 
 Tests also check preservation of previous values on rejected input,
@@ -334,8 +345,7 @@ Additional CLI error-path and interaction tests remain planned.
 
 - Only one USD portfolio is supported.
 - Holdings use whole-share quantities and prices in whole cents.
-- CSV saving is available through the CLI; loading currently requires
-  calling the persistence API.
+- Saving and loading are manual operations; changes are not autosaved.
 - Prices are entered manually.
 - Valuation reports are not exported to disk.
 - CLI paths use a fixed-size input buffer and surrounding whitespace

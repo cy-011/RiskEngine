@@ -30,4 +30,7 @@ void cli_display_valuation(const Portfolio *portfolio);
 // Prompt for a new CSV destination and display the save result.
 InputResult cli_save_portfolio(const Portfolio *portfolio);
 
+// Load CSV into temp storage and confirm before replacing active data.
+InputResult cli_load_portfolio(Portfolio *portfolio);
+
 #endif

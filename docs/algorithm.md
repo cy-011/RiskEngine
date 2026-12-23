@@ -118,10 +118,11 @@ Repeat the menu until the user selects Exit or input ends.
 11. Choice 6 calls cli_remove_holding.
 12. Choice 7 calls cli_display_valuation.
 13. Choice 8 calls cli_save_portfolio.
-14. Choice 9 exits.
-15. Unsupported choices display an error.
-16. If a CLI action returns INPUT_END, exit cleanly.
-17. Otherwise, display the menu again.
+14. Choice 9 calls cli_load_portfolio.
+15. Choice 10 exits.
+16. Unsupported choices display an error.
+17. If a CLI action returns INPUT_END, exit cleanly.
+18. Otherwise, display the menu again.
 
 ## 4. Decimal input validation
   
@@ -1086,7 +1087,6 @@ PERSISTENCE_OK or an argument, open, read, format or data error.
 - Numeric fields contain decimal digits only.
 - Imported tickers are uppercased and names are trimmed.
 - A successful load replaces the destination portfolio.
-- The CLI is not yet connected to loading.
 
 ### Complexity
 
@@ -1104,3 +1104,44 @@ without newlines, malformed files, invalid numeric data, duplicates,
 capacity, field limits and preservation of active data on failure.
 
 Actual stream read and close failures have not been simulated.
+
+## 23. CLI loading and replacement confirmation
+
+### Objective
+
+Load a validated portfolio while preserving active data on failure,
+cancellation, invalid confirmation or EOF.
+
+### Algorithm
+
+1. Reject a null portfolio pointer.
+2. Read the source path and handle invalid input or EOF.
+3. Load the file into a local portfolio.
+4. Display an error if loading fails.
+5. Display the imported portfolio name and holding count.
+6. If an active portfolio exists, request replacement confirmation.
+7. Propagate EOF or reject invalid confirmation without replacement.
+8. Cancel unless confirmation equals 1.
+9. Assign the loaded portfolio to the active portfolio.
+10. Display success and return to the menu.
+
+### Assumptions and limitations
+
+- The complete file is validated before replacement confirmation.
+- Loading without an existing portfolio needs no confirmation.
+- Only confirmation 1 replaces an existing portfolio.
+- No changes are autosaved before replacement.
+- Path input uses the existing fixed-size string reader.
+
+### Complexity
+
+Time: O(b + h²), including backend parsing and duplicate validation.
+Extra space: fixed-capacity temporary portfolio and parser storage.
+
+### Validation
+
+Automated CLI tests cover cross-process saving/loading, overwrite
+rejection, cancelled replacement and confirmed replacement.
+
+Manual checks cover missing files, invalid confirmation, preserved
+active data and EOF at the replacement prompt.

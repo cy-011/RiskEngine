@@ -766,3 +766,100 @@ InputResult cli_save_portfolio(const Portfolio *portfolio)
 
     return INPUT_OK;
 }
+
+InputResult cli_load_portfolio(Portfolio *portfolio)
+{
+    if (portfolio == NULL)
+    {
+        printf("Portfolio is unavailable.\n");
+        return INPUT_INVALID;
+    }
+
+    char path[128];
+    InputResult input =
+        read_string("CSV source: ", path, sizeof(path));
+
+    if (input == INPUT_END)
+    {
+        return INPUT_END;
+    }
+
+    if (input == INPUT_INVALID)
+    {
+        printf("Invalid path input. Portfolio was not loaded.\n");
+        return INPUT_INVALID;
+    }
+
+    Portfolio loaded;
+    portfolio_init(&loaded);
+
+    PersistenceResult result = portfolio_load_csv(&loaded, path);
+
+    if (result != PERSISTENCE_OK)
+    {
+        switch (result)
+        {
+            case PERSISTENCE_OPEN_ERROR:
+                printf("Could not open the file. Check the path "
+                       "and read permissions.\n");
+                break;
+
+            case PERSISTENCE_READ_ERROR:
+                printf("Loading failed while reading or closing the file.\n");
+                break;
+
+            case PERSISTENCE_FORMAT_ERROR:
+                printf("Invalid CSV format, version or headers.\n");
+                break;
+
+            case PERSISTENCE_INVALID_DATA:
+                printf("CSV contains invalid portfolio or holding data.\n");
+                break;
+
+            default:
+                printf("Portfolio could not be loaded.\n");
+                break;
+        }
+
+        return INPUT_OK;
+    }
+
+    printf("Loading file contains portfolio: %s (%zu holdings)\n",
+           loaded.name,
+           loaded.holding_count);
+
+    // Request confirmation after source has been validated.
+    if (portfolio->is_created)
+    {
+        printf("Current portfolio: %s\n", portfolio->name);
+
+        int confirmation;
+        input = read_int(
+            "Replace current portfolio? Enter 1 to confirm or 0 to cancel: ",
+            &confirmation
+        );
+
+        if (input == INPUT_END)
+        {
+            return INPUT_END;
+        }
+
+        if (input == INPUT_INVALID)
+        {
+            printf("Invalid confirmation. Current portfolio was preserved.\n");
+            return INPUT_INVALID;
+        }
+
+        if (confirmation != 1)
+        {
+            printf("Loading cancelled. Current portfolio was preserved.\n");
+            return INPUT_OK;
+        }
+    }
+
+    *portfolio = loaded;
+
+    printf("Portfolio loaded successfully: %s\n", portfolio->name);
+
+    return INPUT_OK;
+}

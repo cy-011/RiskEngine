@@ -3,7 +3,7 @@ set -eu
 
 # Exercise the application using a known portfolio and holding.
 output=$(
-    printf '1\nReport Test\n2\nAAPL\nApple\n1\n10\n150.05\n165\n7\n9\n' |
+    printf '1\nReport Test\n2\nAAPL\nApple\n1\n10\n150.05\n165\n7\n10\n' |
         ./build/riskengine
 )
 
