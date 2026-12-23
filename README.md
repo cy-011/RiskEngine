@@ -253,7 +253,7 @@ monetary entry uses the stricter integer-cent parser.
 
 ## Verification and testing
 
-Five automated test programs run through make test:
+Seven C test programs and two CLI integration scripts run through make test:
 
 | Test file | Coverage |
 |---|---|
@@ -272,14 +272,47 @@ It checks expected report fields, monetary values and percentages.
 make test runs all seven C test programs and two CLI integration scripts.
 
 tests/test_cli_persistence.sh checks saving, overwrite rejection,
-loading in a new process, replacement cancellation and confirmed
-replacement using isolated temporary files.
+cross-process loading, replacement confirmation and cancellation,
+missing and malformed files, invalid confirmation, preserved saved
+data and EOF during replacement confirmation.
 
-The integration test requires a POSIX shell and grep.
+tests/test_report.sh checks report fields, portfolio totals separately
+from holding output, sub-dollar losses and undefined allocation.
+
+The integration scripts require a POSIX shell, grep, sed and mktemp.
 
 Tests also check preservation of previous values on rejected input,
 caller-owned holding data during normalisation, and stored holdings
 when capacity is exceeded.
+
+### Runtime checks
+
+The suite has also passed with Clang AddressSanitizer and
+UndefinedBehaviorSanitizer enabled.
+
+Run from a clean build:
+
+```bash
+make clean
+make test CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -Iinclude -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+```
+
+Restore the normal build afterward:
+
+```bash
+make clean
+make
+make test
+```
+
+### Coverage limits
+
+Tests cover selected normal, invalid and boundary cases. No numerical
+line or branch coverage percentage has been measured.
+
+Actual storage write failures and stream read/close failures have not
+been simulated. Some CLI interactions remain manually verified.
+Sanitizer success applies only to the execution paths exercised.
 
 ### Manual CLI verification
 

@@ -235,9 +235,22 @@ Scope:
 - [x] Verify invalid confirmation, missing files and EOF manually.
 - [x] Complete Milestone 7 review.
 
+### Milestone 8 — Testing and coverage review
+
+- [x] Review existing input, portfolio, valuation and persistence tests.
+- [x] Automate CLI missing-file and malformed-file handling.
+- [x] Verify failed loading does not request replacement confirmation.
+- [x] Verify invalid confirmation preserves a populated portfolio.
+- [x] Check preserved data through a saved CSV snapshot.
+- [x] Automate EOF at replacement confirmation.
+- [x] Check portfolio report totals independently of holding output.
+- [x] Test sub-dollar loss formatting and undefined allocation.
+- [x] Run all tests with AddressSanitizer and UndefinedBehaviorSanitizer.
+- [x] Restore and verify the normal build.
+- [x] Document coverage limits and complete Milestone 8 review.
+
 ### Remaining of Phase 1
 
-- [ ] Milestone 8 - Testing
 - [ ] Milestone 9 - Refractoring and documentation
 - [ ] Milestone 10 - Phase 1 release
 

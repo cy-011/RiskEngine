@@ -94,7 +94,7 @@ int main(void)
         // An action may encounter EOF while reading its fields.
         if (result == INPUT_END)
         {
-            printf("\nInput ended. Exiting RiskEnghine.\n");
+            printf("\nInput ended. Exiting RiskEngine.\n");
             break;
         }
     }

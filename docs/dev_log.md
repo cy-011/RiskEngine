@@ -1430,3 +1430,85 @@ Begin Milestone 8 — Testing and coverage review.
 
 Unreleased. Phase 1 targets v0.1.0.
 Milestone 7 remains in progress.
+
+## Session 21 — Testing and coverage review
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 8 — Testing
+
+### Objectives and changes
+
+- Reviewed existing function tests and CLI integration coverage.
+- Added CLI missing-file and malformed-file checks.
+- Verified failed loading does not request replacement confirmation.
+- Tested invalid confirmation with a populated active portfolio.
+- Verified preserved data through a newly saved CSV.
+- Added EOF coverage at replacement confirmation.
+- Checked report totals independently from holding output.
+- Added report checks for sub-dollar losses and undefined allocation.
+- Corrected the EOF exit-message spelling.
+- Documented test dependencies, runtime checks and coverage limits.
+
+### Files created or modified
+
+- tests/test_cli_persistence.sh
+- tests/test_report.sh
+- src/main.c
+- README.md
+- docs/project_plan.md
+- docs/dev_log.md
+
+### Verification completed
+
+All seven C test programs and both CLI integration scripts passed.
+
+The full suite passed with AddressSanitizer and
+UndefinedBehaviorSanitizer enabled, without diagnostics.
+
+The normal build was restored and all tests passed again.
+
+### Issues resolved
+
+The EOF integration test exposed RiskEnghine in the application exit
+message. Corrected it to RiskEngine.
+
+### Concepts learned
+
+- Testing failure paths through the full application
+- Checking that inappropriate prompts are absent
+- Verifying preserved data through saved output
+- Isolating report totals when checking output
+- Runtime checks for memory errors and undefined behaviour
+- Distinguishing tested scenarios from measured coverage percentages
+
+### Coverage limits
+
+No numerical line or branch coverage percentage was measured.
+Actual storage write failures and stream read/close failures were
+not simulated. Some CLI interactions remain manually verified.
+Sanitizer results apply only to exercised paths.
+
+### Financial concepts
+
+No new formulas were introduced. Tests strengthened verification of
+portfolio totals, small losses and undefined allocation.
+
+### Milestone review
+
+Function tests, CLI integration tests and documented manual checks
+cover the implemented Phase 1 features.
+
+All seven C test programs and both CLI scripts passed in sanitizer
+and normal builds. Remaining coverage limits are documented.
+
+Milestone 8 — Testing completed.
+
+### Next steps
+
+Begin Milestone 9 — Refactoring and documentation.
+
+### Release status
+
+Unreleased. Phase 1 targets v0.1.0.
