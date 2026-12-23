@@ -263,20 +263,30 @@ Scope:
 - [x] Verify the final build and regression suite.
 - [x] Complete Milestone 9 review.
 
-### Remaining of Phase 1
+### Milestone 10 — Phase 1 release
 
-- [ ] Milestone 10 - Phase 1 release
+- [x] Organise README for the Phase 1 release.
+- [x] Verify README preview and formatting.
+- [x] Build and test from a clean source snapshot.
+- [x] Verify the documented example workflow.
+- [x] Complete the Phase 1 portfolio-readiness review.
+- [x] Prepare v0.1.0 release notes.
+- [x] Finalise version and release documentation.
+- [ ] Commit and push the release preparation.
+- [ ] Create and push the annotated v0.1.0 tag.
+- [ ] Verify the published tag.
 
 ## Phase completion review
 
 Conduct this review at the end of every phase:
 
-- [ ] Functionality and correctness
-- [ ] Code quality
-- [ ] Automated testing
-- [ ] Documentation
-- [ ] Reproducibility
-- [ ] Project presentation
-- [ ] Career relevance
-- [ ] Interview readiness
+- [x] Functionality and correctness
+- [x] Code quality
+- [x] Automated testing
+- [x] Documentation
+- [x] Reproducibility
+- [x] Project presentation
+- [x] Career relevance
 - [ ] Stable release readiness
+
+Stable release readiness will be finalised after tag verification.

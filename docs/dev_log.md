@@ -1584,3 +1584,38 @@ No financial formulas or calculation rules changed.
 ### Release status
 
 Milestone 9 completed. The v0.1.0 release remains unpublished.
+
+## Session 23 — Phase 1 release verification
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 10 — Phase 1 release
+
+### Changes and preparation
+
+- Reorganised README for the first release.
+- Verified Markdown preview and documented usage.
+- Built committed sources in an isolated temporary directory.
+- Ran all seven C test programs and both CLI integration scripts.
+- Verified the README example and expected valuation results.
+- Prepared v0.1.0 release notes.
+- Reviewed Phase 1 functionality, documentation and reproducibility.
+
+### Files created or modified
+
+- README.md
+- docs/project_plan.md
+- docs/release_notes.md
+- docs/dev_log.md
+
+### Verification
+
+The clean-source build and full test suite passed.
+The documented example produced the expected monetary totals,
+return and allocation.
+
+### Release status
+
+v0.1.0 release preparation completed.
+Final commit and annotated tag publication remain pending.

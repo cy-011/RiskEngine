@@ -1,100 +1,83 @@
 # RiskEngine
 
-A portfolio management and risk analysis project, starting with a C
-command-line application and planned Python analytics.
+A C command-line application for managing investment holdings,
+calculating portfolio valuations and saving/loading portfolio snapshots.
 
-## Current status
+RiskEngine is an educational portfolio project. Historical market-data
+processing and statistical risk analysis are planned for later releases.
 
-Phase 1 — Core Portfolio Management System is in development.
-The first release, v0.1.0, has not yet been published.
+## Version
 
-### Implemented features
+v0.1.0 — Core Portfolio Management.
+
+This version implements standalone portfolio management, valuation
+and CSV persistence in C.
+
+## Features
+
+### Portfolio management
 
 - Create one named USD portfolio.
-- Prevent replacement of an existing portfolio.
-- Add validated holdings.
+- Add, search, display, update and remove holdings.
+- Support equity, ETF and other asset categories.
 - Normalise tickers to uppercase and reject duplicates.
-- Display all holdings.
-- Find a holding by ticker, ignoring letter case.
-- Handle uncreated and empty portfolios.
-- Validate integer, decimal, string and monetary input.
-- Handle invalid input, numeric overflow, oversized lines and EOF.
-- Update a holding's quantity, average purchase price and current price.
-- Preserve existing data when an update is rejected.
-- Remove a holding after explicit confirmation.
-- Preserve the order and data of remaining holdings.
-- Calculate holding market value, cost basis and unrealised profit/loss.
-- Reject invalid valuation inputs and detect multiplication overflow.
-- Calculate holdings-based unrealised percentage returns.
-- Calculate holding weights and allocation percentages.
-- Report undefined ratios when the denominator is zero.
-- Display holding valuations and portfolio totals through the CLI.
-- Show unrealised returns and allocation percentages.
-- Display N/A for undefined ratios and report valuation overflow.
-- Display complete holding details alongside calculated valuation results.
-- Save portfolio source data to versioned CSV files.
-- Preserve commas and quotation marks in saved names.
-- Reject invalid source data and prevent overwriting existing files.
-- Load and validate CSV portfolios through the CLI.
-- Require confirmation before replacing an existing portfolio.
-- Preserve the active portfolio if loading fails.
-- Support quoted text, escaped quotes, embedded newlines and CRLF records.
+- Confirm removal and replacement of an active portfolio.
 
-Active data is held in memory. Save changes to CSV before exiting;
-saved portfolios can be loaded in a later run.
+### Valuation and allocation
 
-### Remaining Phase 1 features
+- Calculate holding and portfolio market value and cost basis.
+- Calculate unrealised profit/loss and percentage returns.
+- Calculate holding allocation weights.
+- Display complete holding details and portfolio totals.
+- Detect arithmetic overflow and show N/A for undefined ratios.
 
-- Complete the final code/documentation review and release verification.
+### CSV persistence
 
-## Core roadmap
+- Save and load versioned portfolio snapshots.
+- Preserve quoted text, commas and embedded newlines.
+- Validate file structure, fields, duplicates and capacity.
+- Prevent overwriting existing files.
+- Preserve active data when loading fails or replacement is cancelled.
 
-| Phase | Focus | Technology | Target release |
-|---|---|---|---|
-| 1 | Core portfolio management | C | v0.1.0 |
-| 2 | Historical market data processing | Python | v0.2.0 |
-| 3 | Statistical risk analysis | C and Python | v0.3.0 |
-
-Phases 1–3 define the initial project scope. Later phases remain optional
-extensions, considered after the core is complete, tested and documented.
+Prices are stored as signed 64-bit integer cents. Monetary input is
+parsed directly from text without floating-point conversion.
+Percentage calculations use double precision.
 
 ## Requirements
 
 - Clang with C11 support
 - Make
-- Git, for cloning and version control
+- Git
+- POSIX shell, grep, sed and mktemp for integration tests
 
-The current build workflow targets macOS. Integer boundary test fixtures
-assume a 32-bit int.
+The build and tests have been exercised on macOS with Apple Silicon.
+Integer boundary fixtures assume a 32-bit int.
 
-## Build and run
-
-From the repository root:
+## Quick start
 
 ```bash
+git clone https://github.com/cy-011/RiskEngine.git
+cd RiskEngine
 make
 make run
 ```
 
-Run all automated tests:
+Run the complete test suite:
 
 ```bash
 make test
 ```
 
-Remove generated application and test executables:
+Remove generated executables:
 
 ```bash
 make clean
 ```
 
-Compiled executables are generated in build/, which is created
-automatically and ignored by Git. The clean command leaves the directory
-itself in place.
+Executables are created automatically in build/ and ignored by Git.
+make clean removes known executables and leaves the directory in place.
 
 ## Usage
-
-The current menu provides:
 
 ```text
 1. Create Portfolio
@@ -109,188 +92,151 @@ The current menu provides:
 10. Exit
 ```
 
-Create a portfolio before adding holdings.
+Create a portfolio or load an existing CSV before managing holdings.
 
-Holding entry requests:
+### Example workflow
 
-- Ticker
-- Asset name
-- Category: Equity, ETF or Other
-- Whole-share quantity
-- Average purchase price per share in USD
-- Current price per share in USD
+1. Select 1 and create a portfolio named Main.
+2. Select 2 and enter:
+   - Ticker: AAPL
+   - Asset name: Apple
+   - Category: 1 (Equity)
+   - Quantity: 10
+   - Average purchase price: 150.05
+   - Current price: 165
+3. Select 7 to view the valuation report.
+4. Select 8 and save to a new destination.
+5. Select 10 to exit.
+6. In a later run, select 9 to load the saved file.
 
-Select Display Holdings to inspect all stored holdings, or Find Holding
-to search for one ticker.
+For the example holding:
 
-Select Update Holding to find an existing ticker and replace its
-quantity, average purchase price and current price. Asset identity
-remains unchanged.
+| Measure | Result |
+|---|---:|
+| Market value | USD 1,650.00 |
+| Cost basis | USD 1,500.50 |
+| Unrealised P&L | USD 149.50 |
+| Unrealised return | 9.96% |
+| Allocation | 100.00% |
 
-Updates are manual corrections to the portfolio snapshot, not trade
-transactions. They do not calculate realised profit or automatically
-recompute average purchase prices.
+### Input and editing
 
-Select Remove Holding to find and display a holding before confirming
-removal. Enter 1 to confirm; other integers cancel. Invalid confirmation
-or EOF does not remove the holding.
-
-Removal deletes the holding from the portfolio snapshot. It does not
-represent a sale or calculate realised profit.
-
-Select Portfolio Valuation to display each holding's market value,
-cost basis, unrealised P&L, return percentage and allocation, followed
-by portfolio totals.
-
-Empty portfolios have zero monetary totals and an undefined return.
-Allocation is undefined when total market value is zero. Undefined
-ratios display as N/A. Arithmetic overflow prevents report generation.
-
-### Example holding
-
-| Field | Example |
-|---|---|
-| Ticker | AAPL |
-| Asset name | Apple |
-| Category | Equity |
-| Quantity | 10 |
-| Average purchase price | 150.05 |
-| Current price | 165.00 |
-
-Searches for AAPL, aapl and AaPl identify the same holding.
-
-### Input behaviour
-
-- Surrounding whitespace is trimmed from names and input text.
-- Internal spaces in names are preserved.
+- Ticker lookup ignores letter case.
+- Names have surrounding whitespace trimmed; internal spaces are preserved.
 - Invalid field input cancels the current holding entry.
-- Rejected additions do not store partial holdings.
-- Duplicate checking currently occurs after all fields are entered.
+- Duplicate checking occurs after holding fields are collected.
+- Updates replace quantity and per-share prices while preserving asset identity.
+- Updates and removals modify a snapshot; they are not trade transactions.
+- Removal requires confirmation 1; other integers cancel.
 - Ctrl + D at an empty input prompt exits cleanly.
 
-### Saving a portfolio
+Changes are not autosaved. Save before exiting or replacing active data.
 
-Select 8 and enter a new destination, such as build/portfolio.csv.
-Relative paths are resolved from the application's working directory.
-The parent folder must already exist.
+## Saving and loading
 
-Existing files are never overwritten. Save to a different filename
-to create another snapshot.
+Select 8 to save to a new path. Relative paths use the application's
+working directory, and the parent folder must already exist.
 
-Select 9 to load a saved portfolio. The file is fully validated before
-any active data is replaced. If a portfolio already exists, enter 1
-to confirm replacement; other integers cancel.
+Existing files are never overwritten. Choose another filename to save
+a newer snapshot.
 
-Invalid files, cancelled replacement, invalid confirmation and EOF
-leave the active portfolio unchanged.
+Select 9 to load a file. The complete file is validated before active
+data can change. Replacing an existing portfolio requires confirmation 1.
 
-The CSV contains format metadata, portfolio metadata, a column header
-and one record per holding:
+A CSV snapshot looks like:
 
 ```csv
 RiskEngine,1
 portfolio,"Main",USD
 ticker,name,category,quantity,average_purchase_price_cents,current_price_cents
-"AAPL","Apple",EQUITY,10,15000,16500
+"AAPL","Apple",EQUITY,10,15005,16500
 ```
 
-Prices are integer cents. Text fields are quoted, and quotation marks
-inside text are doubled. Derived valuations are not stored.
+- The first record identifies format version 1.
+- Prices are integer cents; derived valuations are recalculated.
+- Categories are EQUITY, ETF or OTHER.
+- Text fields are quoted; embedded quotation marks are doubled.
+- LF and CRLF record endings are supported.
+- A complete final record does not require a newline.
+- Blank records, malformed fields and unsupported versions are rejected.
 
-A write or close failure triggers an attempt to remove the incomplete
-file. Cleanup can fail, so an unsuccessful save may leave a partial file.
+Write or close failure triggers an attempt to remove the incomplete
+output. Cleanup can fail and leave a partial file. Successful closing
+does not guarantee durability after power loss.
 
-## Data model and validation
+## Data model and rules
 
-| Component | Responsibility |
+| Component | Stored information |
 |---|---|
-| Asset | Ticker, display name and asset category |
-| Holding | Asset, quantity, average purchase price and current price |
+| Asset | Ticker, name and category |
+| Holding | Asset, quantity and per-share purchase/current prices |
 | Portfolio | Name, USD base currency and up to 100 holdings |
 
-Phase 1 uses a single portfolio, long-only positions, whole shares and
-manually entered prices.
+### Identifiers and names
 
-### Ticker rules
-
-- Up to 15 ASCII characters.
-- The first character must be a letter.
+- Tickers support up to 15 ASCII characters.
+- The first ticker character must be a letter.
 - Remaining characters may be letters, digits, periods or hyphens.
-- Stored tickers are uppercase and unique within the portfolio.
+- Tickers are stored uppercase and unique within the portfolio.
+- Asset and portfolio names support up to 63 bytes plus a terminator.
+- Empty and whitespace-only names are rejected.
 
-These are project-specific conventions. Exchange identity is not yet
-represented, so tickers are assumed to identify assets within the
-selected dataset.
-
-### Names
-
-Asset and portfolio names support up to 63 bytes plus the null
-terminator. Empty and whitespace-only names are rejected.
+Ticker conventions are project-specific. Exchange identity is not
+represented; tickers identify assets within the selected dataset.
 
 ### Quantities and prices
 
-- Quantities must be positive whole numbers.
-- Average purchase prices must be greater than zero.
+- Quantities are positive whole shares.
+- Average purchase prices must be positive.
 - Current prices may be zero but cannot be negative.
-- Prices are stored as signed 64-bit integer cents.
+- Monetary input accepts forms such as 150, 150.5 and 150.05.
+- Signs, currency symbols, commas, scientific notation and more than
+  two fractional digits are rejected for monetary entry.
 
-Monetary input is converted directly from text without floating-point
-conversion.
+## Financial calculations
 
-| Accepted input | Stored cents |
-|---|---:|
-| 150 | 15000 |
-| 150.5 | 15050 |
-| 150.05 | 15005 |
-| 0.00 | 0 |
-
-Monetary input rejects signs, currency symbols, commas, scientific
-notation, missing whole-dollar digits and more than two fractional
-digits. Values exceeding the int64_t cents range are rejected.
-
-The separate decimal reader supports general finite double values;
-monetary entry uses the stricter integer-cent parser.
-
-## Verification and testing
-
-Seven C test programs and two CLI integration scripts run through make test:
-
-| Test file | Coverage |
+| Measure | Formula |
 |---|---|
-| tests/test_input.c | Integer parsing, boundaries, overflow, invalid input, oversized-line recovery and EOF |
-| tests/test_double.c | Decimal parsing, scientific notation, finite-value checks, range errors and recovery |
-| tests/test_string.c | Whitespace trimming, empty input, destination capacity, oversized input and EOF |
-| tests/test_money.c | Exact cents conversion, supported formats, overflow boundaries, rejected formats and recovery |
-| tests/test_portfolio.c | Initialisation, creation, holding validation, duplicates, capacity and ticker lookup |
-| tests/test_valuation.c | Holding and portfolio values, arithmetic boundaries, overflow, percentage returns, allocation weights, zero denominators and output preservation |
-| tests/test_persistence.c | CSV saving, escaping, overwrite protection, loading round trips, malformed imports, field limits, capacity and preservation on failure |
+| Holding market value | Quantity × current price |
+| Holding cost basis | Quantity × average purchase price |
+| Unrealised P&L | Market value − cost basis |
+| Unrealised return (%) | P&L ÷ cost basis × 100 |
+| Allocation (%) | Holding market value ÷ portfolio market value × 100 |
 
-A shell integration test, tests/test_report.sh, runs the application
-through portfolio creation, holding entry and valuation reporting.
-It checks expected report fields, monetary values and percentages.
+Portfolio market value and cost basis are sums of holding values.
+Portfolio unrealised P&L is the difference between those totals.
 
-make test runs all seven C test programs and two CLI integration scripts.
+A created, empty portfolio has zero monetary totals. Returns are
+undefined at zero cost basis; allocation is undefined at zero total
+market value. The report displays N/A for these cases.
 
-tests/test_cli_persistence.sh checks saving, overwrite rejection,
-cross-process loading, replacement confirmation and cancellation,
-missing and malformed files, invalid confirmation, preserved saved
-data and EOF during replacement confirmation.
+These are holdings-based unrealised returns, not annualised or
+historical performance. Allocation measures value concentration,
+not risk contribution. Displayed percentages may not sum to exactly
+100% because of rounding.
 
-tests/test_report.sh checks report fields, portfolio totals separately
-from holding output, sub-dollar losses and undefined allocation.
+## Testing
 
-The integration scripts require a POSIX shell, grep, sed and mktemp.
+make test runs seven C test programs and two CLI integration scripts.
 
-Tests also check preservation of previous values on rejected input,
-caller-owned holding data during normalisation, and stored holdings
-when capacity is exceeded.
+| Test | Main coverage |
+|---|---|
+| test_input.c | Integer parsing, boundaries, overflow and EOF |
+| test_double.c | Finite decimals, range errors and recovery |
+| test_string.c | Trimming, capacity, invalid input and EOF |
+| test_money.c | Exact cents parsing, formats and overflow |
+| test_portfolio.c | Creation, addition, lookup, updates, removal and capacity |
+| test_valuation.c | Values, totals, returns, allocation and arithmetic boundaries |
+| test_persistence.c | Saving/loading, escaping, malformed imports and data preservation |
+| test_report.sh | Report fields, separate totals checks and small losses |
+| test_cli_persistence.sh | Cross-process persistence, confirmation and failure paths |
+
+Tests use isolated temporary files for persistence checks.
 
 ### Runtime checks
 
-The suite has also passed with Clang AddressSanitizer and
-UndefinedBehaviorSanitizer enabled.
-
-Run from a clean build:
+The suite has passed with Clang AddressSanitizer and
+UndefinedBehaviorSanitizer enabled:
 
 ```bash
 make clean
@@ -305,93 +251,61 @@ make
 make test
 ```
 
+Clean between flag changes: Make does not track changes to compiler
+options as file dependencies.
+
 ### Coverage limits
 
-Tests cover selected normal, invalid and boundary cases. No numerical
-line or branch coverage percentage has been measured.
-
+No numerical line or branch coverage percentage has been measured.
 Actual storage write failures and stream read/close failures have not
-been simulated. Some CLI interactions remain manually verified.
-Sanitizer success applies only to the execution paths exercised.
-
-### Manual CLI verification
-
-Verify these behaviours with make run:
-
-- Search and display before portfolio creation request creation first.
-- A created portfolio with no holdings reports its empty state.
-- Valid holding entry succeeds.
-- Duplicate tickers are rejected regardless of letter case.
-- Invalid entry does not store a partial holding.
-- Display formats prices with exactly two decimal places.
-- Search handles matching, missing and invalid tickers.
-- EOF during an input prompt exits cleanly.
-- Updates change only the selected holding's quantity and prices.
-- Invalid updates preserve existing values.
-- Updating an uncreated or empty portfolio reports its state.
-- Removal requires confirmation and preserves remaining holdings.
-- Cancelled or invalid confirmation leaves the portfolio unchanged.
-- Removing the final holding leaves a usable, empty portfolio.
-- The valuation report matches manually calculated holding and portfolio values.
-- Small losses retain their sign and two-decimal formatting.
-- Empty and zero-valued portfolios display appropriate N/A ratios.
-- Overflow displays an error instead of financial results.
-- Saving creates a correctly formatted CSV without changing the portfolio.
-- Saving to an existing destination is rejected.
-- Empty paths and missing directories produce errors.
-- EOF at the save-path prompt exits cleanly.
-
-CLI interaction and output formatting have been checked manually.
-Automated integration tests cover report results, persistence workflows
-and selected failure paths. Additional scenarios remain possible;
-see Coverage limits for the current testing boundaries.
-
-### Testing conventions
-
-- Place C test sources in tests/ using test_<module>.c names.
-- Test normal behaviour, invalid inputs and boundaries.
-- Add tests alongside implemented functionality.
-- Run make test after relevant changes.
+been simulated. Some CLI scenarios remain manually verified.
+Sanitizer success applies only to exercised execution paths.
 
 ## Project structure
 
-| Location | Purpose |
+| Location | Responsibility |
 |---|---|
-| src/main.c | Application startup, menu dispatch and exit handling |
-| src/cli.c | User prompts and display functions |
-| src/input.c | Reusable input readers |
-| src/portfolio.c | Portfolio operations and validation |
-| src/valuation.c | Financial calculations and arithmetic validation |
-| src/persistence.c | CSV saving, loading, parsing and validation |
-| include/ | Public declarations and data structures |
-| tests/ | Automated C test sources |
+| src/main.c | Startup, menu dispatch and exit handling |
+| src/cli.c | Prompts, result messages and reports |
+| src/input.c | Reusable input parsing |
+| src/portfolio.c | Portfolio management and validation |
+| src/valuation.c | Financial calculations and overflow checks |
+| src/persistence.c | CSV parsing, saving and loading |
+| include/ | Public interfaces and data structures |
+| tests/ | C tests and shell integration scripts |
 | docs/ | Project plan, algorithms and development log |
-| build/ | Generated executables, ignored by Git |
+| build/ | Generated executables; ignored by Git |
 | Makefile | Build, run, test and cleanup commands |
+
+## Limitations
+
+- One USD portfolio, long-only positions and whole-share quantities.
+- Manually entered prices stored in whole cents.
+- Fees, taxes, dividends and currency conversion are excluded.
+- No transaction ledger or realised profit calculation.
+- No live prices, historical performance or statistical risk models yet.
+- Manual saving/loading; no autosave or report export.
+- Fixed capacity of 100 holdings and fixed-size text buffers.
+- CLI paths have surrounding whitespace trimmed.
+- Ratio results use approximate double arithmetic.
+
+RiskEngine is educational software and does not provide investment advice.
+
+## Roadmap
+
+| Phase | Focus | Target |
+|---|---|---|
+| 1 | Core portfolio management in C | v0.1.0 |
+| 2 | Historical market-data processing in Python | v0.2.0 |
+| 3 | Statistical risk analysis | v0.3.0 |
+
+Phases 1–3 define the initial scope. Further extensions remain optional.
 
 ## Documentation
 
 - [Project plan](docs/project_plan.md)
 - [Algorithms](docs/algorithm.md)
 - [Development log](docs/dev_log.md)
-
-## Current limitations
-
-- Only one USD portfolio is supported.
-- Holdings use whole-share quantities and prices in whole cents.
-- Saving and loading are manual operations; changes are not autosaved.
-- Prices are entered manually.
-- Valuation reports are not exported to disk.
-- CLI paths use a fixed-size input buffer and surrounding whitespace
-  is trimmed.
-- Percentage returns describe unrealised gain or loss against current
-  holdings' cost basis, not annualised or historical performance.
-- Ratios use double precision and may contain small rounding differences.
-- Calculations exclude fees, taxes, dividends and currency conversion.
-- Fixed-size arrays limit the portfolio to 100 holdings.
-- Input readers use fixed-size buffers.
-- The application is an educational project and does not provide
-  investment advice.
 
 ## License
 
