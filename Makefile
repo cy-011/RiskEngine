@@ -73,7 +73,7 @@ test: $(TEST_INPUT) $(TEST_DOUBLE) $(TEST_STRING) $(TEST_PORTFOLIO) $(TEST_MONEY
 	./$(TEST_VALUATION)
 	sh tests/test_report.sh
 	sh tests/test_cli_persistence.sh
-		@set -eu; \
+	@set -eu; \
 	test_dir=$$(mktemp -d); \
 	trap 'rm -f "$$test_dir/portfolio.csv"; rmdir "$$test_dir"' EXIT; \
 	./$(TEST_PERSISTENCE) "$$test_dir/portfolio.csv"

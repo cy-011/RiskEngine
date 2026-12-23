@@ -1512,3 +1512,75 @@ Begin Milestone 9 — Refactoring and documentation.
 ### Release status
 
 Unreleased. Phase 1 targets v0.1.0.
+
+## Session 22 — Refactoring and documentation review
+
+### Phase and milestone
+
+Phase 1 — Core Portfolio Management System
+Milestone 9 — Refactoring and documentation
+
+### Objectives and changes
+
+- Reused print_money in the stored-holding display.
+- Moved the helper before its caller.
+- Corrected public-header comment typos.
+- Documented input-reader requirements and failure behaviour.
+- Documented portfolio invariants and lookup-pointer lifetime.
+- Clarified valuation output preservation and zero denominators.
+- Corrected Makefile recipe indentation.
+- Updated README status, module descriptions and test information.
+- Updated algorithm section 13.
+
+### Files created or modified
+
+- src/cli.c
+- include/cli.h
+- include/input.h
+- include/portfolio.h
+- include/valuation.h
+- Makefile
+- README.md
+- docs/project_plan.md
+- docs/algorithm.md
+- docs/dev_log.md
+
+### Review findings
+
+Module responsibilities remain separated between input, portfolio
+management, valuation, persistence and CLI interaction.
+
+Persistence functions close their opened streams.
+Application data uses fixed-size storage without heap allocation.
+
+Public structures require callers to preserve documented invariants.
+Input readers require text without embedded null bytes.
+Remaining limitations and test-coverage boundaries are documented.
+
+### Verification
+
+A clean application build, all seven C test programs and both CLI
+integration scripts passed without compiler warnings.
+Whitespace checks passed.
+
+Milestone 9 — Refactoring and documentation completed.
+
+### Next steps
+
+Begin Milestone 10 — Phase 1 release verification.
+
+### Concepts learned
+
+- Refactoring without changing observable behaviour
+- Reusing presentation helpers
+- Public function contracts and caller responsibilities
+- Portfolio invariants and pointer lifetime
+- Keeping documentation aligned with implemented behaviour
+
+### Financial concepts
+
+No financial formulas or calculation rules changed.
+
+### Release status
+
+Milestone 9 completed. The v0.1.0 release remains unpublished.

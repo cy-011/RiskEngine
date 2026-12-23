@@ -225,25 +225,7 @@ static const char *category_name(AssetCategory category)
     }
 }
 
-// Prices are non-negative and store as integer cents.
-static void display_holding(const Holding *holding)
-{
-    printf("\nTicker: %s\n", holding->asset.ticker);
-    printf("Asset: %s\n", holding->asset.name);
-    printf("Category: %s\n", category_name(holding->asset.category));
-    printf("Quantity: %d\n", holding->quantity);
-
-    // Division gives whole dollars; remainder gives cents.
-    printf("Average purchase price: USD %" PRId64 ".%02" PRId64 "\n",
-            holding->average_purchase_price_cents / 100,
-            holding->average_purchase_price_cents % 100);
-
-    printf("Current price: USD %" PRId64 ".%02" PRId64 "\n",
-            holding->current_price_cents / 100,
-            holding->current_price_cents % 100);
-}
-
-// Print signed integer cents, including losses smaller then one dollar.
+// Print signed integer cents, including losses smaller than one dollar.
 static void print_money(int64_t cents)
 {
     bool negative = cents < 0;
@@ -257,6 +239,23 @@ static void print_money(int64_t cents)
             negative ? "-" : "",
             magnitude / 100,
             magnitude % 100);
+}
+
+// Display stored holding details using consistent monetary formatting.
+static void display_holding(const Holding *holding)
+{
+    printf("\nTicker: %s\n", holding->asset.ticker);
+    printf("Asset: %s\n", holding->asset.name);
+    printf("Category: %s\n", category_name(holding->asset.category));
+    printf("Quantity: %d\n", holding->quantity);
+
+    printf("Average purchase price: ");
+    print_money(holding->average_purchase_price_cents);
+    printf("\n");
+
+    printf("Current price: ");
+    print_money(holding->current_price_cents);
+    printf("\n");
 }
 
 void cli_display_holdings(const Portfolio *portfolio)

@@ -11,6 +11,16 @@ typedef enum
     INPUT_END
 } InputResult;
 
+/* Input-reader conventions:
+   - prompt may be NULL to suppress the prompt.
+   - INPUT_END covers EOF and stream read failure.
+   - Rejected input and INPUT_END preserve the destination.
+   - read_int and read_double require valid output pointers.
+   - read_string requires capacity to match the available array storage.
+   - Input is text; embedded null bytes are not supported. */
+
+// Read a whole number within the int range.
+
 InputResult read_int(const char *prompt, int *value);
 
 // Read a finite decimal value, preserving the output on invalid input.

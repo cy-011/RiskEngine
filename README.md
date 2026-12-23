@@ -45,7 +45,7 @@ saved portfolios can be loaded in a later run.
 
 ### Remaining Phase 1 features
 
-- Complete testing, documentation and release verification.
+- Complete the final code/documentation review and release verification.
 
 ## Core roadmap
 
@@ -342,8 +342,9 @@ Verify these behaviours with make run:
 - EOF at the save-path prompt exits cleanly.
 
 CLI interaction and output formatting have been checked manually.
-The main successful report flow has automated integration coverage.
-Additional CLI error-path and interaction tests remain planned.
+Automated integration tests cover report results, persistence workflows
+and selected failure paths. Additional scenarios remain possible;
+see Coverage limits for the current testing boundaries.
 
 ### Testing conventions
 
@@ -361,7 +362,7 @@ Additional CLI error-path and interaction tests remain planned.
 | src/input.c | Reusable input readers |
 | src/portfolio.c | Portfolio operations and validation |
 | src/valuation.c | Financial calculations and arithmetic validation |
-| src/persistence.c | CSV file storage and save-time validation |
+| src/persistence.c | CSV saving, loading, parsing and validation |
 | include/ | Public declarations and data structures |
 | tests/ | Automated C test sources |
 | docs/ | Project plan, algorithms and development log |

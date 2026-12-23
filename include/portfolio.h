@@ -37,6 +37,15 @@ typedef enum {
     PORTFOLIO_NOT_FOUND
 } PortfolioResult;
 
+/* Portfolio conventions:
+   - Initialise an object before using portfolio-management functions.
+   - portfolio_init requires a valid pointer and clears existing data.
+   - Preserve holding_count within PORTFOLIO_MAX_HOLDINGS.
+   - Active holdings occupy consecutive slots starting at index zero.
+   - Stored holdings must satisfy the management validation rules.
+   - Removal may change which holding occupies an array slot.
+   - Look up holdings again after removal instead of retaining old pointers. */
+
 // Reset a valid portfolio object to its initial, uncreated state.
 void portfolio_init(Portfolio *portfolio);
 
@@ -49,15 +58,15 @@ PortfolioResult portfolio_add_holding(
     const Holding *holding
 );
 
-// Find a holing using a case-insensitive ticker.
+// Find a holding using a case-insensitive ticker.
 // Return NULL for invalid input, an uncreated portfolio or no match.
-// The returned pointer referes to portfolio-owned storage.
+// The returned pointer refers to portfolio-owned storage.
 const Holding *portfolio_find_holding(
     const Portfolio *portfolio,
     const char *ticker
 );
 
-// Update a holding's quantity an per-share prices.
+// Update a holding's quantity and per-share prices.
 // Preserve the portfolio if validation fails.
 PortfolioResult portfolio_update_holding(
     Portfolio *portfolio,
@@ -67,7 +76,7 @@ PortfolioResult portfolio_update_holding(
     int64_t current_price_cents
 );
 
-// Remove a holding by tickerand preserve the order of remaining holdings.
+// Remove a holding by ticker and preserve the order of remaining holdings.
 // Leave the portfolio unchanged if removal fails.
 PortfolioResult portfolio_remove_holding(
     Portfolio *portfolio,

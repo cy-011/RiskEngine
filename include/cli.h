@@ -5,14 +5,14 @@
 #include "portfolio.h"
 
 // Prompt for a portfolio name, attempt creation and display the result.
-// Result INPUT_END if input ends during entry.
+// Return INPUT_END if input ends during entry.
 InputResult cli_create_portfolio(Portfolio *portfolio);
 
-// Prompt for a holding, atremp addtion and display the result.
+// Prompt for a holding, attempt addition and display the result.
 // Return INPUT_END if input ends during entry.
 InputResult cli_add_holding(Portfolio *portfolio);
 
-// Display every holding, handling uncreated and empty portfolio.
+// Display every holding, handling uncreated and empty portfolios.
 void cli_display_holdings(const Portfolio *portfolio);
 
 // Prompt for a ticker and display its matching holding, if found.

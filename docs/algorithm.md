@@ -545,6 +545,9 @@ Remaining cents = price_cents % 100.
 
 Print cents with two digits using PRId64-compatible formatting.
 
+Stored-price displays and valuation reports use the shared print_money
+helper so currency, signs and cents follow one formatting convention.
+
 ### Assumptions and limitations
 
 - Stored prices are non-negative integer cents.

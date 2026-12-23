@@ -249,9 +249,22 @@ Scope:
 - [x] Restore and verify the normal build.
 - [x] Document coverage limits and complete Milestone 8 review.
 
+### Milestone 9 — Refactoring and documentation
+
+- [x] Review module responsibilities and function boundaries.
+- [x] Reuse the shared monetary formatter for holding display.
+- [x] Review public names and correct header-comment typos.
+- [x] Document input-reader requirements and failure behaviour.
+- [x] Document portfolio invariants and pointer lifetime.
+- [x] Document valuation output preservation and zero denominators.
+- [x] Review file-stream handling and storage ownership.
+- [x] Update README status, module descriptions and testing information.
+- [x] Review numbered algorithm documentation.
+- [x] Verify the final build and regression suite.
+- [x] Complete Milestone 9 review.
+
 ### Remaining of Phase 1
 
-- [ ] Milestone 9 - Refractoring and documentation
 - [ ] Milestone 10 - Phase 1 release
 
 ## Phase completion review
