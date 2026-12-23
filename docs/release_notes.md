@@ -2,7 +2,7 @@
 
 ## v0.1.0 — Core Portfolio Management
 
-Status: Prepared for release; tag publication pending.
+Status: Released as annotated Git tag v0.1.0.
 
 ### Overview
 

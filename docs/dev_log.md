@@ -1617,5 +1617,5 @@ return and allocation.
 
 ### Release status
 
-v0.1.0 release preparation completed.
-Final commit and annotated tag publication remain pending.
+The annotated v0.1.0 tag was created, pushed and verified.
+Phase 1 — Core Portfolio Management completed.
